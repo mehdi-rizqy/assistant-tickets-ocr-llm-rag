@@ -1,0 +1,1 @@
+﻿- [ ] État de l'art (3 sources minimum par bloc : OCR, documents, LLM, RAG), à faire avant le rapport
