@@ -113,6 +113,12 @@ def recadrer_texte(img, marge=0.02):
     return img[y0:y1, x0:x1]
 
 
+def marger(img, px=30):
+    """Ajoute une bordure blanche (Tesseract lit mieux le texte qui ne touche pas les bords)."""
+    return cv2.copyMakeBorder(img, px, px, px, px, cv2.BORDER_CONSTANT,
+                              value=(255, 255, 255))
+
+
 ETAPES = {
     "gris": gris,
     "reduire": reduire,
@@ -123,6 +129,7 @@ ETAPES = {
     "adaptatif": binariser_adaptatif,
     "recadrer_bords": recadrer_bords,
     "recadrer_texte": recadrer_texte,
+    "marger": marger,
 }
 
 

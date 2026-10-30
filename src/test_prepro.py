@@ -19,14 +19,15 @@ from preprocessing import appliquer, charger
 IDS = ["X51006619696", "X51006387812", "X51006392122", "X51007846270"]
 TECHNIQUES = {
     "original": [],
-    "gris": ["gris"],
     "reduire": ["reduire"],
     "contraste": ["contraste"],
-    "debruiter": ["debruiter"],
-    "otsu": ["otsu"],
     "adaptatif": ["adaptatif"],
-    "recadrer_bords": ["recadrer_bords"],
-    "recadrer_texte": ["recadrer_texte"],
+    "bords+marge": ["recadrer_bords", "marger"],
+    "texte+marge": ["recadrer_texte", "marger"],
+    "reduire+adaptatif": ["reduire", "adaptatif"],
+    "reduire+texte+marge": ["reduire", "recadrer_texte", "marger"],
+    "reduire+contraste": ["reduire", "contraste"],
+    "reduire+contr+adapt": ["reduire", "contraste", "adaptatif"],
 }
 SORTIE = Path("data/processed/apercu_prepro")
 SORTIE.mkdir(parents=True, exist_ok=True)
