@@ -1,0 +1,4 @@
+comparaison,ecart_moyen,ic95_bas,ic95_haut,mieux,pire
+reduire_2500 contre original,-0.0158,-0.0399,0.0000,3,0
+reduire+contraste contre reduire_2500,-0.0277,-0.0648,0.0051,19,18
+reduire+bords+marge contre reduire_2500,-0.0078,-0.0232,0.0068,11,10
