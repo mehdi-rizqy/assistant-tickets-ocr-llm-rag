@@ -35,6 +35,7 @@ PIPELINES = {
     "reduire+otsu": ["reduire", "otsu"],
     "reduire+agrandir": ["reduire", "agrandir"],
     "reduire+bords+marge": ["reduire", "recadrer_bords", "marger"],
+    "reduire+marge": ["reduire", "marger"],
 }
 
 
