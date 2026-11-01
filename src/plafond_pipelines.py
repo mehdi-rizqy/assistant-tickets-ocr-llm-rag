@@ -53,9 +53,9 @@ def ligne(titre, variantes):
 
 
 def afficher(lignes):
-    print(f"{'variante':<38}{'company':>9}{'date':>7}{'address':>9}{'total':>7}{'4 champs':>10}")
+    print(f"{'variante':<52}{'company':>9}{'date':>7}{'address':>9}{'total':>7}{'4 champs':>10}")
     for titre, p, tous in lignes:
-        print(f"{titre:<38}{p['company']:>9}{p['date']:>7}{p['address']:>9}{p['total']:>7}{tous:>10}")
+        print(f"{titre:<52}{p['company']:>9}{p['date']:>7}{p['address']:>9}{p['total']:>7}{tous:>10}")
 
 
 print(f"Valeurs de reference presentes dans le texte OCR (approx. 0,90), sur {len(ids)} images")
@@ -69,11 +69,13 @@ paires = [ligne(f"{BASE} + {n}", [BASE, n]) for n in noms if n != BASE]
 afficher(sorted(paires, key=lambda x: -x[2])[:6])
 
 print("\nTOUTES LES VARIANTES REUNIES")
-afficher([ligne("union de toutes les variantes", noms)])
+afficher([ligne("union (borne optimiste, choisie avec la reponse)", noms)])
 
 with open("reports/plafond_pipelines_dev.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     w.writerow(["variante", *CHAMPS, "quatre_champs"])
-    for titre, p, tous in [ligne(n, [n]) for n in noms] + paires + [ligne("union", noms)]:
+    for titre, p, tous in [ligne(n, [n]) for n in noms] + paires + [ligne("union (borne optimiste)", noms)]:
         w.writerow([titre, *[p[c] for c in CHAMPS], tous])
 print("\nDetail enregistre dans reports/plafond_pipelines_dev.csv")
+
+
