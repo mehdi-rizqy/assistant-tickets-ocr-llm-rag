@@ -1,0 +1,21 @@
+variante,company,date,address,total,quatre_champs
+baseline,78,72,91,84,58
+original,80,73,86,81,59
+reduire+adaptatif,79,76,80,85,50
+reduire+agrandir,84,74,88,82,56
+reduire+bords+marge,83,76,84,81,58
+reduire+contraste,82,83,87,81,61
+reduire+marge,83,73,87,79,58
+reduire+otsu,73,59,63,69,34
+reduire_2500,81,73,86,82,59
+reduire_3600,80,73,86,81,59
+reduire_2500 + baseline,84,76,91,87,65
+reduire_2500 + original,81,74,86,82,60
+reduire_2500 + reduire+adaptatif,87,82,90,92,67
+reduire_2500 + reduire+agrandir,86,78,90,87,63
+reduire_2500 + reduire+bords+marge,87,81,88,89,69
+reduire_2500 + reduire+contraste,91,86,93,89,74
+reduire_2500 + reduire+marge,86,77,91,85,62
+reduire_2500 + reduire+otsu,85,78,88,86,63
+reduire_2500 + reduire_3600,81,74,86,82,60
+union,97,93,96,97,86
