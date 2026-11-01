@@ -1,4 +1,4 @@
-﻿"""Outils de mesure pour l'extraction des champs : company, date, address, total."""
+"""Outils de mesure pour l'extraction des champs : company, date, address, total."""
 import json
 import re
 import unicodedata
@@ -15,7 +15,7 @@ MOIS = {"JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
 _RE_JMA = re.compile(r"(?<!\d)(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4}|\d{2})(?!\d)")
 _RE_AMJ = re.compile(r"(?<!\d)(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})(?!\d)")
 _RE_JMOIS = re.compile(r"(?<!\d)(\d{1,2})[ /\-.]*([A-Za-z]{3,9})[ /\-.,]*(\d{4}|\d{2})(?!\d)")
-_RE_MONTANT = re.compile(r"(?<![\d.,])\d[\d.,]*[.,]\d{2}(?!\d)")
+_RE_MONTANT = re.compile(r"(?<![\d.,])\d[\d.,]*[.,] ?\d{2}(?!\d)")
 
 
 def charger_verite(split, image_id):
@@ -134,9 +134,12 @@ def evaluer(predictions, split, ids):
         pred = predictions.get(i, {})
         ligne = {"id": i}
         for c in CHAMPS:
+            if not ref[c].strip():  # pas de reference : champ non evaluable
+                ligne[c], ligne[c + "_sim"] = None, None
+                continue
             ok, sim = comparer(c, ref[c], pred.get(c))
             ligne[c] = ok
             ligne[c + "_sim"] = round(sim, 3)
-        ligne["tout"] = all(ligne[c] for c in CHAMPS)
+        ligne["tout"] = all(ligne[c] for c in CHAMPS if ligne[c] is not None)
         lignes.append(ligne)
     return lignes

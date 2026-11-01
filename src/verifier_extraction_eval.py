@@ -1,4 +1,4 @@
-﻿"""Verifie que l'outil de mesure de l'extraction fonctionne comme prevu."""
+"""Verifie que l'outil de mesure de l'extraction fonctionne comme prevu."""
 from pathlib import Path
 
 from extraction_eval import (CHAMPS, charger_verite, comparer, extraire_dates,
@@ -40,10 +40,11 @@ ids = Path("data/dev_list.txt").read_text(encoding="utf-8").split()
 refs = {i: charger_verite("train", i) for i in ids}
 verifier(f"{len(ids)} fichiers entities lus", len(refs) == len(ids))
 for c in CHAMPS:
-    n_ok = sum(comparer(c, refs[i][c], refs[i][c])[0] for i in ids)
-    verifier(f"reference contre elle-meme, champ {c} : {n_ok}/{len(ids)}", n_ok == len(ids))
-vides = {c: sum(1 for i in ids if not refs[i][c].strip()) for c in CHAMPS}
-print("Champs vides dans la verite terrain :", vides)
+    evaluables = [i for i in ids if refs[i][c].strip()]
+    n_ok = sum(comparer(c, refs[i][c], refs[i][c])[0] for i in evaluables)
+    verifier(f"reference contre elle-meme, champ {c} : {n_ok}/{len(evaluables)}", n_ok == len(evaluables))
+vides = {c: [i for i in ids if not refs[i][c].strip()] for c in CHAMPS}
+print("Champs vides dans la verite terrain (non evalues) :", {c: v for c, v in vides.items() if v})
 non_reconnues = [(i, refs[i]["date"]) for i in ids if parse_date(refs[i]["date"]) is None]
 print(f"Dates de reference non reconnues par l'analyseur : {len(non_reconnues)}")
 for i, d in non_reconnues[:8]:
