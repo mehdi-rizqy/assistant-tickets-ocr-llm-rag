@@ -63,3 +63,24 @@
 - "La reference du total est le montant final apres arrondi" : CONFIRME sur 1 cas (X51005663280 : Total 102.39, ligne 0.01, puis Total 102.40 en gros ; la valeur de reference est absente du texte OCR et aucun mot "Rounding" n'apparait). REFUTE pour X51005719896 (pas d'arrondi, total abime par l'OCR). X51006329399 et X51007846270 non verifies.
 - Cause de la perte locale des dates (ligne pointillee sur X51005453729) : hypothese visuelle.
 
+
+## Bilan 3.2 : extracteur par regles (100 images de developpement, texte reduire_2500)
+Mesure : total et date exacts ; similarite >= 0,90 pour company et address (regle de 3.1). Rapport conditionnel : correct parmi les valeurs presentes dans l'OCR.
+
+| version | company | date | address (/99) | total | 4 champs | note |
+| v1 (tag v1-regles) | 63 | 72 | 44 | 64 | 20 | ecrite sans voir ses erreurs |
+| v2 (tag v2-regles) | 71 | 72 | 53 | 74 | 29 | ecrite en voyant les erreurs de la v1 |
+| v2b (tag v2b-regles) | 74 | 72 | 61 | 74 | 35 | une iteration de plus, limitee aux regressions |
+Plafond (3.1) : company 81, date 74, address 86, total 82, 4 champs 60. Baseline du total (plus grand montant) : 42.
+Conditionnel au plafond (v2b) : company 73/81, date 72/74, address 60/86, total 74/82.
+
+Decision (protocole) : v2b retenue pour company (3 corrigees, 0 cassees vs v2) et address (12 corrigees, 4 cassees).
+Les 4 cassees de l'adresse (X51005719896, X51005806702, X51006389893, X51006556815) viennent du remplacement du marqueur de debut d'adresse (v2) par la comparaison avec le nom de l'entreprise : echange entre deux regles.
+
+Limites :
+- v2 et v2b ont ete ecrites en regardant les erreurs de ces 100 images : chiffres OPTIMISTES. Seule l'evaluation sur les 247 images de test (3.6) donnera la valeur reelle. L'ecart v1 -> v2b (4 champs : 20 -> 35) est en partie du surapprentissage.
+- Erreurs restantes identifiees mais non traitees (decision : pas d'iteration supplementaire, pour comparer en 3.5 avec le LLM un extracteur par regles non pousse a l'optimum) : adresse sur la meme ligne qu'une date et une heure (3 cas), noms d'entreprise sur plusieurs lignes ou avec prefixe, FamilyMart (JIMART@SP3 oppose), chiffres mal lus sur la ligne du total.
+- Deux tickets corrects sans etre "presents" selon le plafond (X51005719883 company, X51006619697 address) : cause non determinee. Les chiffres conditionnels les excluent.
+- "Correct" (ratio sur la chaine entiere) et "present" (partial_ratio dans le texte) sont deux criteres voisins, pas identiques.
+- L'hypothese "la reference du total est le montant final apres arrondi" est appuyee par l'OCR sur 5 tickets (AFTER ADJ, ROUNDED, FINAL TOTAL, Rounding), verifiee a l'image sur 1 seul (X51005663280).
+- Le test synthetique de la v2b ne contenait pas les 4 tickets casses : un test sur textes reconstitues ne remplace pas la mesure complete.
