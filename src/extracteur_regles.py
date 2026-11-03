@@ -1,15 +1,21 @@
-﻿"""Extracteur par regles (v1) : texte OCR -> 4 champs. Voir reports/protocole_3-2.md."""
+﻿"""Extracteur par regles (v2) : texte OCR -> 4 champs. v1 = tag git v1-regles. Voir reports/protocole_3-2.md."""
 import re
 
 from extraction_eval import parse_date, parse_montant
 
 SUFFIXES = re.compile(
-    r"SDN\.? ?BHD|BHD|ENTERPRISE|TRADING|RESTAURANT|STORE|MART|\bCO\.|COMPANY|CAFE|BAKERY|HOLDINGS|PLT|\bLTD",
-    re.I)
-REG_NUM = re.compile(r"\(\s*\d{4,}\s*-?\s*[A-Z]?\s*\)")
-ADRESSE_STOP = re.compile(
-    r"\bTEL\b|PHONE|\bFAX\b|GST|\bREG\b|REG\.|INVOICE|RECEIPT|\bCASH\b|\bBILL\b|\bDATE\b"
-    r"|\d{1,2} ?[/\-.] ?\d{1,2} ?[/\-.] ?\d{2,4}", re.I)
+    r"SDN\.? ?BHD|\bBHD\b|\bSB\b|ENTERPRISE|TRADING|RESTAURANT|\bSTORE\b|\bMART\b|\bCO\.|COMPANY|CAFE|BAKERY"
+    r"|HOLDINGS|\bPLT\b|\bLTD\b|SYARIKAT|PERNIAGAAN", re.I)
+# lignes d'enregistrement / de titre : jamais un nom, a sauter dans une adresse
+ENREG = re.compile(
+    r"COMPANY\s*(NO|REG)|\bCO\.?\s*(NO|REG)|\bROC\b|GST|\bREG\b|REG\.|^\(.*\d{5,}.*\)?$", re.I)
+TITRE = re.compile(r"INVOICE|RECEIPT", re.I)
+REG_NUM = re.compile(r"\(\s*[A-Z]{0,3}\d{4,}[\w\s-]*\)")
+DEBUT_FORME = re.compile(r"^(CO\.?|SDN|BHD|RESTAURANT|ENTERPRISE|TRADING)(\s|\.|\(|$)", re.I)
+ARRET = re.compile(
+    r"\bTEL\b|PHONE|\bFAX\b|\bCASH\b|\bBILL\b|\bDATE\b|\bTOTAL\b|\bQTY\b|CASHIER|\d{1,2}:\d{2}"
+    r"|\d{1,2} ?[/\-.] ?\d{1,2} ?[/\-.] ?\d{2,4}|\d{1,2} [A-Za-z]{3,9} \d{4}", re.I)
+DEBUT_ADR = re.compile(r"^(NO\b|LOT\b|UNIT\b|LEVEL\b|BLOCK\b|GROUND\b|\d)|JALAN|JLN|LORONG|TAMAN", re.I)
 SEUL_NUM = re.compile(r"^\(?\s*\d{4,}\s*-?\s*[A-Z]?\s*\)?$")
 
 RE_JMA = re.compile(r"(?<!\d)(\d{1,2}) ?[/\-.] ?(\d{1,2}) ?[/\-.] ?(\d{4}|\d{2})(?!\d)")
@@ -18,11 +24,15 @@ RE_JMOIS = re.compile(r"(?<!\d)(\d{1,2})[ /\-.]*([A-Za-z]{3,9})[ /\-.,]*(\d{4}|\
 RE_MONTANT = re.compile(r"(?<![\d.,])\d[\d.,]*[.,] ?\d{2}(?!\d)")
 
 NIVEAUX = (
-    re.compile(r"GRAND TOTAL|TOTAL PAYABLE|PAYABLE AMOUNT|AMOUNT PAYABLE|AMOUNT DUE|NETT? TOTAL|ROUNDED TOTAL", re.I),
-    re.compile(r"TOTAL.*(INCL|SALES|AMT|AMOUNT)", re.I),
+    re.compile(r"AFTER ADJ|ROUND|FINAL TOTAL|GRAND TOTAL|TOTAL PAYABLE|PAYABLE AMOUNT|AMOUNT PAYABLE"
+               r"|AMOUNT DUE|NETT? TOTAL", re.I),
+    re.compile(r"TOTAL.*(INC[LI1]|SALES|AMT|AMOUNT)", re.I),
     re.compile(r"TOTAL", re.I),
 )
-EXCLUS = re.compile(r"SUB[\s-]*TOTAL|QTY|QUANTITY|ITEM|EXCL|BEFORE|CASH|CHANGE|TENDER|DISCOUNT|SAVING", re.I)
+EXCLUS = re.compile(r"SUB[\s-]*TOTAL|QTY|QUANTITY|ITEM|EX[CE]L|BEFORE|CASH|CHANGE|TENDER|DISCOUNT|SAVING", re.I)
+ARRONDI = re.compile(r"ROUND", re.I)
+SOUSTOTAL = re.compile(r"SUB[\s-]*TOTAL", re.I)
+PAIEMENT = re.compile(r"CASH|CHANGE|TENDER|CREDIT|VISA|CARD|PAID", re.I)
 
 
 def lignes_de(texte):
@@ -30,7 +40,6 @@ def lignes_de(texte):
 
 
 def tous_montants(texte):
-    """Tous les montants du texte, en float."""
     out = []
     for m in RE_MONTANT.finditer(texte):
         v = parse_montant(m.group(0))
@@ -39,31 +48,46 @@ def tous_montants(texte):
     return out
 
 
+def nettoyer_nom(l):
+    l = REG_NUM.sub("", l)
+    l = re.sub(r"(?<=BHD)\s*\([^()]*\)?\s*$", "", l, flags=re.I)
+    return l.strip()
+
+
+def eligible(l):
+    return sum(c.isalpha() for c in l) >= 3 and not ENREG.search(l) and not TITRE.search(l)
+
+
 def extraire_company(lignes):
-    for l in lignes[:6]:
-        if SUFFIXES.search(l):
-            return REG_NUM.sub("", l).strip()
-    for l in lignes:
-        if sum(c.isalpha() for c in l) >= 3:
-            return REG_NUM.sub("", l).strip()
-    return None
+    """Renvoie (nom, indice de la derniere ligne utilisee)."""
+    for k, l in enumerate(lignes[:6]):
+        if eligible(l) and SUFFIXES.search(l):
+            nom = nettoyer_nom(l)
+            if k > 0 and DEBUT_FORME.match(nom):
+                prev = lignes[k - 1]
+                if eligible(prev) and not re.search(r"\d", prev):
+                    nom = nettoyer_nom(prev) + " " + nom
+            return nom, k
+    for k, l in enumerate(lignes):
+        if eligible(l) and sum(c.isalpha() for c in l) >= 0.6 * len(l):
+            return nettoyer_nom(l), k
+    return None, -1
 
 
-def extraire_address(lignes, company):
-    debut = 0
-    for k, l in enumerate(lignes[:8]):
-        if company and REG_NUM.sub("", l).strip() == company:
-            debut = k + 1
-            break
-    morceaux = []
-    for l in lignes[debut:debut + 8]:
-        if ADRESSE_STOP.search(l):
-            break
-        if SEUL_NUM.match(l):
+def extraire_address(lignes, fin):
+    utiles = []
+    for l in lignes[fin + 1:fin + 11]:
+        if ENREG.search(l) or SEUL_NUM.match(l):
             continue
-        morceaux.append(l)
-        if len(morceaux) == 4:
+        if TITRE.search(l):
+            if utiles:
+                break
+            continue
+        if ARRET.search(l):
             break
+        utiles.append(REG_NUM.sub("", l).strip())
+    debut = next((i for i, l in enumerate(utiles[:5]) if DEBUT_ADR.search(l)), 0)
+    morceaux = [l for l in utiles[debut:debut + 4] if l]
     return " ".join(morceaux) if morceaux else None
 
 
@@ -87,27 +111,46 @@ def extraire_date(lignes):
     return tous[0][1] if tous else None
 
 
+def valeur(l):
+    """Premier montant strictement positif de la ligne (>= 1 sur une ligne d'arrondi : un ajustement est < 1)."""
+    minimum = 1.0 if ARRONDI.search(l) else 0.0
+    for m in RE_MONTANT.finditer(l):
+        v = parse_montant(m.group(0))
+        if v is not None and v > 0 and v >= minimum:
+            return v
+    return None
+
+
 def extraire_total(lignes, texte):
-    for niveau in NIVEAUX:
-        for k, l in enumerate(lignes):
+    for niveau in NIVEAUX:                       # passe 1 : montant sur la ligne du mot-cle
+        for l in lignes:
             if niveau.search(l) and not EXCLUS.search(l):
-                m = RE_MONTANT.search(l)
-                if not m and k + 1 < len(lignes):
-                    m = RE_MONTANT.search(lignes[k + 1])
-                if m:
-                    v = parse_montant(m.group(0))
+                v = valeur(l)
+                if v is not None:
+                    return f"{v:.2f}"
+    for niveau in NIVEAUX:                       # passe 2 : montant sur la ligne suivante
+        for k, l in enumerate(lignes[:-1]):
+            if niveau.search(l) and not EXCLUS.search(l) and not RE_MONTANT.search(l):
+                nxt = lignes[k + 1]
+                if not EXCLUS.search(nxt) and not ARRONDI.search(nxt):
+                    v = valeur(nxt)
                     if v is not None:
                         return f"{v:.2f}"
-    mt = tous_montants(texte)
-    return f"{max(mt):.2f}" if mt else None
+    for l in lignes:                             # passe 3 : sous-total, faute de mieux
+        if SOUSTOTAL.search(l):
+            v = valeur(l)
+            if v is not None:
+                return f"{v:.2f}"
+    mt = tous_montants("\n".join(l for l in lignes if not PAIEMENT.search(l)))
+    return f"{max(mt):.2f}" if mt else None     # passe 4 : plus grand montant hors paiement
 
 
 def extraire(texte):
     lignes = lignes_de(texte)
-    company = extraire_company(lignes)
+    company, fin = extraire_company(lignes)
     return {
         "company": company,
         "date": extraire_date(lignes),
-        "address": extraire_address(lignes, company),
+        "address": extraire_address(lignes, fin),
         "total": extraire_total(lignes, texte),
     }
