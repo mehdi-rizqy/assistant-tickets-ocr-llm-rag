@@ -47,3 +47,13 @@ v1 : company 63/100, date 72/100, address 44/99, total 64/100, 4 champs 20/100 (
 
 ### Decision, fixee avant de coder
 Par champ : changements gardes si corrigees > cassees par rapport a la v1 (comparaison ticket par ticket, 100 images). Sinon retires pour ce champ.
+
+## v2b (une seule iteration supplementaire, limitee aux regressions de la v2 ; causes lues dans reports/diag_regles_v2.txt)
+v2 : company 71/100, date 72/100, address 53/99, total 74/100, 4 champs 29/100 (tag v2-regles).
+1. company : le ratio de lettres du repli est calcule sur le nom nettoye du numero d'enregistrement (X51006327978, X51006620189, X51006557202)
+2. company : suffixes SDN BHO / BHO (OCR) et S/B (X51005757323)
+3. address : une ligne TEL / FAX / date / heure arrete l'adresse meme si elle contient aussi GST (X51005719899)
+4. address : une ligne d'enregistrement (GST, Reg, Company No) ARRETE l'adresse une fois commencee ; elle est sautee seulement avant (X51005447860, X51005605286, X51006414680, X51005757323)
+5. address : remplace le marqueur de debut (regle 12 de la v2) par : sauter les premieres lignes qui repetent le nom de l'entreprise (partial_ratio >= 85) (X51006008197, DOMINO'S PIZZA)
+Non modifie : X51006502531 (FamilyMart : \bMART\b ne peut pas satisfaire a la fois FamilyMart et JIMART@SP3). Limite.
+Decision, fixee avant de coder : par champ, v2b gardee si corrigees > cassees par rapport a la v2 (ticket par ticket). date et total ne doivent pas bouger. Pas d'autre iteration : la valeur reelle sera mesuree en 3.6.
