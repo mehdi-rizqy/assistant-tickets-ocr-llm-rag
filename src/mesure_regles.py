@@ -1,4 +1,4 @@
-﻿"""Mesure de l'extracteur par regles sur les 100 images de developpement."""
+"""Mesure de l'extracteur par regles sur les 100 images de developpement."""
 import csv
 import sys
 from pathlib import Path
@@ -8,6 +8,7 @@ from extracteur_regles import extraire, tous_montants
 
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "v1"
 SPLIT = "train"
+SEUIL = 0.90
 DOSSIER = Path("data/processed/ocr_reduire_2500")
 ids = Path("data/dev_list.txt").read_text(encoding="utf-8").split()
 
@@ -21,10 +22,11 @@ for i in ids:
     l = {"id": i}
     for c in CHAMPS:
         if not ref[c].strip():
-            l.update({c + "_ref": "", c + "_pred": pred[c], c + "_ok": None, c + "_present": None})
+            l.update({c + "_ref": "", c + "_pred": pred[c], c + "_ok": None, c + "_exact": None, c + "_sim": None, c + "_present": None})
             continue
-        ok, _ = comparer(c, ref[c], pred[c])
-        l.update({c + "_ref": ref[c], c + "_pred": pred[c], c + "_ok": ok,
+        exact, sim = comparer(c, ref[c], pred[c])
+        ok = exact if c in ("total", "date") else sim >= SEUIL
+        l.update({c + "_ref": ref[c], c + "_pred": pred[c], c + "_ok": ok, c + "_exact": exact, c + "_sim": round(sim, 3),
                   c + "_present": present_dans_ocr(c, ref[c], texte)[1]})
     ok_b, _ = comparer("total", ref["total"], pred_base)
     l["total_base_ok"] = ok_b
@@ -41,6 +43,8 @@ for c in CHAMPS:
     anomalie = sum(1 for l in ev if l[c + "_ok"] and not l[c + "_present"])
     print(f"{c:<9}{ok:>5}/{n:<4}{100*ok/n:>6.0f}%{len(pres):>10}{ok_pres:>12}/{len(pres):<7}{anomalie:>12}")
 
+print("\nExactitude stricte (egalite apres normalisation) :",
+      {c: sum(1 for l in lignes if l[c + "_exact"]) for c in ("company", "address")})
 tous = sum(all(l[c + "_ok"] for c in CHAMPS if l[c + "_ok"] is not None) for l in lignes)
 print(f"\n4 champs corrects dans le meme document : {tous} / {len(ids)}")
 print(f"Baseline triviale du total (plus grand montant) : {sum(l['total_base_ok'] for l in lignes)} / {len(ids)}")
