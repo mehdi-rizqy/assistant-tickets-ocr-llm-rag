@@ -20,3 +20,30 @@
 - Chaque changement v2 : raison, champ touche, effet mesure, dans reports/notes_extraction.md
 - Regles ecrites en regardant ces 100 images : chiffres OPTIMISTES. Seules les 247 images de test (3.6) corrigeront.
 - Interdit : modifier le critere d'evaluation ou le pipeline OCR (reduire_2500) apres avoir vu les resultats
+
+## Changements v2 (decides apres avoir vu les erreurs de la v1 sur ces 100 images : chiffres OPTIMISTES)
+Source des erreurs : reports/diag_regles_v1.txt. v1 = tag git v1-regles (mesure corrigee : similarite >= 0,90 pour company et address).
+v1 : company 63/100, date 72/100, address 44/99, total 64/100, 4 champs 20/100 (baseline total 42/100).
+
+### Corrections de bugs
+1. company : frontieres de mots sur MART et STORE (JIMART@SP3 masquait OGN GROUP SDN BHD)
+2. company : lignes d'enregistrement ou de titre jamais prises pour un nom (CO.REG, Company No, GST, TAX INVOICE)
+3. company : parenthese parasite apres BHD supprimee (X51005719896)
+4. total : montant strictement positif exige (Round Adj 0.00, GST@ 0.00%)
+5. total : "ligne suivante" seulement apres toutes les lignes avec montant (en-tete "Prix Total", X51006008197)
+6. total : EXEL exclu, "inci." accepte pour inclusive (X51006350763)
+7. address : lignes d'enregistrement sautees, date "05 Mar 2018" et heure comme arret
+
+### Regles plus generales
+8. total : priorite a AFTER ADJ / ROUNDED / FINAL TOTAL et aux lignes ROUNDING avec montant >= 1 (X51005447860, X51008164524, X51007339095, X51006620189)
+9. total : sans mot-cle, sous-total puis plus grand montant hors lignes de paiement (X51005719899, X51008145450, X51005442338)
+10. company : ligne de forme juridique seule precedee de la ligne du nom (POPULAR BOOK, LIAN CHI PU TIAN)
+11. company : termes SYARIKAT, PERNIAGAAN, SB
+12. address : debut a la premiere ligne ressemblant a une adresse, sinon debut actuel (DOMINO'S PIZZA PERMAS JAYA)
+13. address : arret aussi sur TOTAL et QTY
+
+### Ecartes
+- 2 erreurs de date (deux lectures differentes sur le meme ticket) ; chiffres mal lus sur la ligne de total ; X51006414674 (Grand Total 3.90) ; regle PIZZA (trop collee a un ticket)
+
+### Decision, fixee avant de coder
+Par champ : changements gardes si corrigees > cassees par rapport a la v1 (comparaison ticket par ticket, 100 images). Sinon retires pour ce champ.
