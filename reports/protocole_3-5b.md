@@ -3,7 +3,7 @@
 ## Point de depart : LLM v1 (tag v1-llm)
 qwen2.5:1.5b, prompt et parametres de src/extracteur_llm.py. Mesure sur 100 images de developpement (critere de 3.1) :
 company 48/100, date 68/100, address 57/99, total 60/100, 4 champs 18/100 ; regles v2b : 74, 72, 61, 74, 35 ; regles v1 : 63, 72, 44, 64, 20.
-Le prompt de la v1 a-t-il ete modifie apres le passage sur les 100 images de developpement ? REPONSE : ___ (a completer avant le commit)
+Le prompt de la v1 a-t-il ete modifie apres le passage sur les 100 images de developpement ? REPONSE : ECRIS ICI TA REPONSE (par exemple : non, le prompt n'a pas ete modifie apres le passage sur les 100 images ; ou oui, car ...)
 
 ## Jeux de donnees
 - Jeu de REGLAGE : 100 images tirees des 526 images de train hors developpement (graine 42, data/reglage_list.txt). On y regarde les erreurs et on y decide les changements.
@@ -28,3 +28,4 @@ src/mesure_llm.py (critere de 3.1 : total et date exacts ; similarite >= 0,90 po
 
 ## Limites
 Un petit modele (1,5 milliard de parametres) ; reglage sur 100 images seulement ; le LLM est lent (environ 12 s par ticket) ; un seul passage par jeu ; anglais seulement.
+
