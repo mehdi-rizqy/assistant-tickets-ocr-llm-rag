@@ -45,3 +45,15 @@ Un petit modele (1,5 milliard de parametres) ; reglage sur 100 images seulement 
 - Duree : environ 10 s par ticket (3 a 17 s).
 - Le client Python a d'abord echoue avec "Server disconnected without sending a response" ; cause non determinee (proxy applique a localhost ou serveur Ollama bloque). NO_PROXY est desormais force pour localhost dans llm_runner.py.
 - Les scripts experience_llm_test.py, experience_regles_test.py, evaluer_final_test.py et ocr_test_images.py ne sont PAS utilises pour 3.6 : ils lisent un dossier "baseline", traiteraient 347 images, et evaluer_final_test.py n'applique pas le critere de 3.1 (seuil 0,8, autre normalisation des dates). Verification : aucun dossier OCR de test ni fichier de resultats de test n'existe ; ocr_test_images.py importe reduire_2500, absent de preprocessing.py (il n'a jamais pu s'executer).
+
+## Bruit du LLM v1 (mesure sur le developpement : deux passages identiques, texte reduire_2500)
+- Resultat correct/faux qui change entre les deux passages : company 0, date 0, address 3 (tickets 2, 58 et 62, tous de vrai a faux), total 0.
+- Predictions dont le texte differe, quel que soit le score : company 2, date 1, address 9, total 5. 16 tickets distincts sur 100 ont au moins un champ different.
+- Hypothese "les differences viennent du redemarrage du serveur apres les 25 premiers tickets" : REFUTEE (2 des 3 basculements sont apres le 25e ticket).
+- Les 3 basculements vont dans le meme sens ; avec 3 evenements, ce n'est pas inhabituel (une chance sur quatre sous hasard symetrique) : aucune conclusion sur une asymetrie.
+- Le ticket X51005719883 boucle (json_invalide) aux deux passages : echec reproductible.
+
+## Regle de decision amendee (avant tout code de la v2)
+- Post-traitement deterministe (a) : applique aux predictions deja faites, donc sans bruit. Il est garde, champ par champ, si corrigees > cassees.
+- Changement de prompt ou de parametres (b, c) : il faut repasser le LLM, donc le bruit s'ajoute. La v2 est adoptee seulement si la somme sur les 4 champs de (corrigees - cassees) est >= +5 (bruit mesure : 3 basculements sur 400 evaluations champ par ticket), ET si le nombre de documents a 4 champs corrects ne baisse pas. Cette marge remplace "somme > 0".
+- Une seule iteration : la version testee sur le developpement est la version finale.
