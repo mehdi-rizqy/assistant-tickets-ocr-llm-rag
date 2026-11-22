@@ -30,3 +30,11 @@ src/mesure_llm.py (critere de 3.1 : total et date exacts ; similarite >= 0,90 po
 Un petit modele (1,5 milliard de parametres) ; reglage sur 100 images seulement ; le LLM est lent (environ 12 s par ticket) ; un seul passage par jeu ; anglais seulement.
 
 
+
+## Correction (decouverte apres le commit du protocole) : texte OCR de la mesure v1 [section de reference, remplace toute version precedente]
+- Le passage LLM sur les 100 images de developpement (reports/resultats_llm_dev.json, tag v1-llm) a lu data/processed/ocr_baseline, et non ocr_reduire_2500 (pipeline fige en 2.4, utilise par les regles et le plafond). D'apres le code de src/experience_llm_batch.py et les dates de fichiers.
+- Verification : avec le plafond calcule sur ocr_baseline, les valeurs "correctes au-dessus du plafond" tombent de 1/2/2/4 a 0/0/0/0 ; les plafonds deviennent 78/73/91/84 (colonne baseline du tableau de 3.1).
+- 0 texte identique sur 100 entre ocr_baseline et ocr_reduire_2500 : aucune prediction reutilisable. La v1 est repassee sur les 100 images avec ocr_reduire_2500 (reports/resultats_llm_v1_dev.json). Le code de la v1 (prompt, parametres) est inchange.
+- La premiere mesure (texte baseline) est conservee mais ne doit pas etre comparee aux regles : les plafonds sont plus hauts pour address (91 contre 86) et total (84 contre 82), plus bas pour company (78 contre 81) et date (73 contre 74). Le sens du biais n'est pas uniforme.
+- Le seuil de 80 % de la partie 3.5 a ete choisi apres avoir vu les scores stricts : chiffres a posteriori. Reference : critere de 3.1 (0,90).
+- Hypothese a verifier sur le jeu de reglage : le prompt demande "le montant total paye" ; des totaux predits semblent etre l'argent donne (CASH).

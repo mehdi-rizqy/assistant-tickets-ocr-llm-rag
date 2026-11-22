@@ -9,7 +9,7 @@ from extracteur_regles import extraire, tous_montants
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "v1"
 SPLIT = "train"
 SEUIL = 0.90
-DOSSIER = Path("data/processed/ocr_reduire_2500")
+DOSSIER = Path(sys.argv[2] if len(sys.argv) > 2 else "data/processed/ocr_reduire_2500")
 ids = Path("data/dev_list.txt").read_text(encoding="utf-8").split()
 
 lignes = []

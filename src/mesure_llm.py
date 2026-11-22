@@ -1,4 +1,4 @@
-﻿"""Mesure de l'extracteur LLM sur les 100 images de developpement, avec le critere de 3.1 (comme mesure_regles.py)
+"""Mesure de l'extracteur LLM sur les 100 images de developpement, avec le critere de 3.1 (comme mesure_regles.py)
 et comparaison ticket par ticket avec les regles. Lecture seule : ne relance aucun LLM, aucun test.
 Usage : python src/mesure_llm.py [fichier_predictions] [version_regles]"""
 import csv
@@ -13,12 +13,13 @@ REGLES = sys.argv[2] if len(sys.argv) > 2 else "v2b"
 SPLIT = "train"
 SEUIL = 0.90          # critere de 3.1
 SEUIL_35 = 0.80       # critere de 3.5, rapporte a titre secondaire
-DOSSIER = Path("data/processed/ocr_reduire_2500")
+DOSSIER = Path(sys.argv[3] if len(sys.argv) > 3 else "data/processed/ocr_reduire_2500")   # texte OCR que le LLM a lu
 ids = Path("data/dev_list.txt").read_text(encoding="utf-8").split()
 preds = json.loads(PRED.read_text(encoding="utf-8"))
 
 manquants = [i for i in ids if i not in preds]
 echecs = [i for i in ids if i in preds and "error" in preds[i]]
+print(f"Texte OCR du plafond : {DOSSIER}")
 print(f"Extracteur LLM : {len(ids) - len(manquants)} predictions sur {len(ids)} images ; "
       f"{len(echecs)} echecs d'extraction (comptes comme faux) : {echecs} ; sans prediction : {manquants}\n")
 
