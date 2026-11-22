@@ -38,3 +38,10 @@ Un petit modele (1,5 milliard de parametres) ; reglage sur 100 images seulement 
 - La premiere mesure (texte baseline) est conservee mais ne doit pas etre comparee aux regles : les plafonds sont plus hauts pour address (91 contre 86) et total (84 contre 82), plus bas pour company (78 contre 81) et date (73 contre 74). Le sens du biais n'est pas uniforme.
 - Le seuil de 80 % de la partie 3.5 a ete choisi apres avoir vu les scores stricts : chiffres a posteriori. Reference : critere de 3.1 (0,90).
 - Hypothese a verifier sur le jeu de reglage : le prompt demande "le montant total paye" ; des totaux predits semblent etre l'argent donne (CASH).
+
+## Note d'execution (apres le passage LLM v1 sur reduire_2500)
+- Le passage sur les 100 images de developpement a bloque sur X51005719883 (reponse sans fin). Le script llm_runner.py a recu un delai maximal de 180 s et num_predict = 512 (garde-fou) ; ces deux options sont des ajouts d'execution, elles ne modifient pas le prompt ni les sorties normales (60 a 150 tokens). Le ticket X51005719883 est en json_invalide (44 s, plafond atteint).
+- Les 25 premieres predictions de reports/resultats_llm_v1_dev.json ont ete produites avant l'ajout de num_predict (aucune n'est en erreur) ; les 75 suivantes avec.
+- Duree : environ 10 s par ticket (3 a 17 s).
+- Le client Python a d'abord echoue avec "Server disconnected without sending a response" ; cause non determinee (proxy applique a localhost ou serveur Ollama bloque). NO_PROXY est desormais force pour localhost dans llm_runner.py.
+- Les scripts experience_llm_test.py, experience_regles_test.py, evaluer_final_test.py et ocr_test_images.py ne sont PAS utilises pour 3.6 : ils lisent un dossier "baseline", traiteraient 347 images, et evaluer_final_test.py n'applique pas le critere de 3.1 (seuil 0,8, autre normalisation des dates). Verification : aucun dossier OCR de test ni fichier de resultats de test n'existe ; ocr_test_images.py importe reduire_2500, absent de preprocessing.py (il n'a jamais pu s'executer).

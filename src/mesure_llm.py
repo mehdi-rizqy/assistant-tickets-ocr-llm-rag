@@ -14,7 +14,8 @@ SPLIT = "train"
 SEUIL = 0.90          # critere de 3.1
 SEUIL_35 = 0.80       # critere de 3.5, rapporte a titre secondaire
 DOSSIER = Path(sys.argv[3] if len(sys.argv) > 3 else "data/processed/ocr_reduire_2500")   # texte OCR que le LLM a lu
-ids = Path("data/dev_list.txt").read_text(encoding="utf-8").split()
+LISTE = sys.argv[4] if len(sys.argv) > 4 else "data/dev_list.txt"   # liste des tickets mesures
+ids = Path(LISTE).read_text(encoding="utf-8").split()
 preds = json.loads(PRED.read_text(encoding="utf-8"))
 
 manquants = [i for i in ids if i not in preds]
@@ -90,7 +91,7 @@ if chemin_r.exists():
 else:
     print(f"\n(pas de {chemin_r} : comparaison aux regles ignoree)")
 
-chemin = Path("reports/extraction_llm_dev.csv")
+chemin = Path(f"reports/extraction_{PRED.stem}.csv")
 with open(chemin, "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=sorted({k for l in lignes for k in l}))
     w.writeheader()
