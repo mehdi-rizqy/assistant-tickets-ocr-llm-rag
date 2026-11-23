@@ -1,0 +1,233 @@
+=== Jeu de reglage : 100 tickets ; echecs d'extraction : 0 ===
+
+##### company : 37 erreurs dont 22 avec la valeur presente dans l'OCR (corrigeables)
+X51005605335 : attendu 'POPULAR BOOK CO. (M) SDN BHD'
+      predit  'POPULAR BOOK'
+X51005676543 : attendu 'SYARIKAT PERNIAGAAN GIN KEE'
+      predit  'Sugar'
+X51005676546 : attendu 'SYARIKAT PERNIAGAAN GIN KEE'
+      predit  'ZIBol OF'
+X51005719873 : attendu 'CT281 - TEALIVE SHELL KEPONG OTTOGO ENTERPRISE'
+      predit  'Ottogo Enterprise'
+X51005719906 : attendu 'ZEN AND COFFEE 28 S/B'
+      predit  'Zen and coffee'
+X51006008086 : attendu 'POPULAR BOOK CO. (M) SDN BHD'
+      predit  'POPULAR BOOK'
+X51006387953 : attendu 'AMANO MALAYSIA SDN BHD'
+      predit  'AMANO MALAYSIA'
+X51006389884 : attendu '99 SPEED MART S/B'
+      predit  '99 SPEED HART'
+X51006401869 : attendu "KING'S CONFECTIONERY S/B"
+      predit  'KINGS CONFECTIONERY'
+X51006555784 : attendu 'GARDENIA BAKERIES (KL) SDN BHD'
+      predit  'GARDENIA BAKERIES (et ) SDN BHD (139386 X)'
+X51006555806 : attendu 'GARDENIA BAKERIES (KL) SDN BHD'
+      predit  'HAKASSAR FRESH MARKET SDN BHO'
+X51006556604 : attendu 'GARDENIA BAKERIES (KL) SDN BHD'
+      predit  'GARDENIA BAKERIES (KL) SDN BHD (139386 X)'
+X51006556650 : attendu 'GARDENIA BAKERIES (KL) SDN BHD'
+      predit  'GARDENIA BAKERIES (KL) SDN BHD (139386 X)'
+X51006556841 : attendu 'GARDENIA BAKERIES (KL) SDN BHD'
+      predit  'GARDENI A BAKERIES (KL) SDN BILD (139386)'
+X51006557199 : attendu 'GARDENIA BAKERIES (KL) SDN BHD'
+      predit  'GARDENIA BAKERIES (KL) SDN BHD (139386 X)'
+X51006557213 : attendu 'GARDENIA BAKERIES (KL) SDN BHD'
+      predit  'GARDENIA BAKE RIES (KL) SDN BHD (139386 X)'
+X51006620191 : attendu 'BEST DENKI MALAYSIA'
+      predit  'Best Denki Malaysia (308282-A)'
+X51006913051 : attendu 'THE TOAST F&B SDN BHD'
+      predit  'THE TOAST F&B SDN BHD (965752-T)'
+X51007846305 : attendu 'AEON CO. (M) BHD'
+      predit  'AEON CO. (M) BHO (126928-H)'
+X51008063849 : attendu 'MR. D.I.Y. (M) SDN BHD'
+      predit  'MELAWATI MALL'
+X51008123586 : attendu 'MYNEWS RETAIL SB'
+      predit  'myNEWS'
+X51008164525 : attendu 'PASAR RAYA MEGA MAJU (SEMENYIH) SDN BHD'
+      predit  'PASAR RAYA MEGA MAJU'
+
+##### date : 31 erreurs dont 3 avec la valeur presente dans l'OCR (corrigeables)
+X51006387953 : attendu '30/04/2017'
+      predit  '20:22/04/17'
+X51006555784 : attendu '30/08/2017'
+      predit  '30/06/2017'
+X51006619545 : attendu '(06/12/2016)'
+      predit  '11/01/2023'
+
+##### address : 50 erreurs dont 35 avec la valeur presente dans l'OCR (corrigeables)
+X51005361897 : attendu 'NO.53, JALAN BESAR, 45600 BATANG BERJUNTAI SELANGOR DARUL EHSAN'
+      predit  'JALAN BESAR, 45600 BATANG BERJUNTAI, SELANGOR DARUL EHSAN, 00068991385'
+X51005433538 : attendu '12, JALAN TAMPOI 7/4,KAWASAN PERINDUSTRIAN TAMPOI,81200 JOHOR BAHRU,JO'
+      predit  '12 Mar 2018 18:19'
+X51005442341 : attendu 'K3-113, JL IBRAHIM SULTAN 80300 JOHOR BAHRU JOHOR'
+      predit  'K3-113, JL TBRAKTH. SULTAN, 80300 JOHOR BAHRU'
+X51005442397 : attendu 'NO 14 & 16 JALAN PERMAS 4/3 BANDAR BARU PERMAS JAY'
+      predit  '666 No 143 18 Jalan Permas 4/3 Bandar Baru Permas Jay, Tel: 016-757466'
+X51005663301 : attendu 'NO 7. SIMPANG OFF BATU VILLAGE, JALAN IPOH BATU 5, 51200 KUALA LUMPUR '
+      predit  'Jalan Ipoh Batu 5, 51200 Kuala Lumpur, Malaysia'
+X51005676543 : attendu 'NO 290, JALAN AIR PANAS, SETAPAK, 53200, KUALA LUMPUR.'
+      predit  'Jalan Air Panas, Setapak, 53200 Kuala Lumpur, Malaysia'
+X51005705722 : attendu 'NO 31G, JALAN SEPADU C 25/C, SECTION 25, TAMAN INDUSTRIES, AXIS 40400 '
+      predit  '1000131-K, Jalan Sepatu C 25/C, Section 26, Taman Industri, Axis 40400'
+X51005705804 : attendu 'NO 31G, JALAN SEPADU C 25/C, SECTION 25, TAMAN INDUSTRIES, AXIS 40400 '
+      predit  '4000131-K'
+X51005711403 : attendu 'NO.2, JALAN TEMENGGUNG 19/9, SEKSYEN 9, BANDAR MAHKOTA CHERAS, 43200 C'
+      predit  'No.2, Jalan Temenggung 19/9, Seksyen 9, Bandar Mahkota Cheras, 43200 C'
+X51005711442 : attendu 'NO.2, JALAN TEMENGGUNG 19/9, SEKSYEN 9, BANDAR MAHKOTA CHERAS, 43200 C'
+      predit  'No.2, Jalan Temenggung 19/9, Seksyen 9, Bandar Mahkota Cheras, 43200 C'
+X51005719906 : attendu 'NO 53, JALAN 3/62A, BANDAR MENJALARA, 52200 KUALA LUMPUR.'
+      predit  'Jalan 3/62A, Bandar Jalan Raya, 52200 Kuala Lumpur'
+X51005724621 : attendu 'LOT 276 JALAN BANTING 43800 DENGKIL, SELANGOR.'
+      predit  'LOT 276 JALAN BANTING, 43800 DENGKIL, SELANGOR, TAMAN DESA 43800, DENG'
+X51006008073 : attendu 'NO 18, 20, 22, JALAN BUNGA TANJONG 2/16, 40000 SHAH ALAM, SELANGOR'
+      predit  '40000 SHAH ALAM, SELANGOR, JALAN BUNGA TANJONG 2/16, 989625-A'
+X51006311764 : attendu 'UNIT L1-044B, VIVACITY MEGAMALL, JALAN WAN ALWI, 93350 KUCHING, SARAWA'
+      predit  'UNIT L1-044B, VIVACITY MEGAMALL, JALAN WAN ALHI, 93350 KUCHING, SARAWA'
+X51006388044 : attendu 'NO7,JLN UERO,SHAH ALAM.'
+      predit  'JLN UERO,SHAH ALAK'
+X51006389884 : attendu 'LOT P.T. 2811, JALAN ANGSA, TAMAN BERKELEY 41150 KLANG, SELANGOR 1214-'
+      predit  '41150 KLANG, SELANGOR, 1214-JINJANG UTARA, JALAN ANGSA, TAMAN BERKELEY'
+X51006414429 : attendu '12, JALAN TAMPOI 7/4,KAWASAN PERINDUSTRIAN TAMPOI,81200 JOHOR BAHRU,JO'
+      predit  '02 Apr 2018 18:31'
+X51006414599 : attendu 'LOT G29 & G30, AEON MALL TEBRAU CITY, NO. 1, JALAN DESA TEBRAU, TAMAN '
+      predit  'COMPANY NO: 499702-V\nLOT G29 & G30, AEON Mal] TEBRAU CITY,\nNO. 1, JALA'
+X51006414712 : attendu "DOMINO'S PIZZA TAMAN UNIVERSITI 30, JLN KEBUDAYAAN 7, TMN UNIVERSITI 8"
+      predit  '30, Jin Kebudayaan 7, Tmn Universiti, 81300 Skudai, Johor'
+X51006555806 : attendu 'LOT 3, JALAN PELABUR 23/1, 40300 SHAH ALAM, SELANGOR.'
+      predit  'Ground Floor, No. 4 & 6, Jalan ss 15/4B, 47500 Subang Jaya, Selangor'
+X51006556604 : attendu 'LOT 3, JALAN PELABUR 23/1, 40300 SHAH ALAM, SELANGOR.'
+      predit  'Jalan@elabur 23/1, 40300 Shah Alam, Selangor, Tel: 03- 55423228 Wax:03'
+X51006556841 : attendu 'LOT 3, JALAN PELABUR 23/1, 40300 SHAH ALAM, SELANGOR.'
+      predit  'Ground Floor, No. 4 & 6, Jalan SS 15/48, 4750@ SUBANG JAYA, SELANGOR'
+X51006557164 : attendu 'LOT 3, JALAN PELABUR 23/1, 40300 SHAH ALAM, SELANGOR.'
+      predit  'JALAN SS 15/46, 47500 SUBANG JAYA, SELANGOR'
+X51006557199 : attendu 'LOT 3, JALAN PELABUR 23/1, 40300 SHAH ALAM, SELANGOR.'
+      predit  'Jalan Pelabur 23/1, 40300 Shah Alam, Selangor, Malaysia'
+X51006557213 : attendu 'LOT 3, JALAN PELABUR 23/1, 40300 SHAH ALAM, SELANGOR.'
+      predit  'Jalan Pelabur 23/1, 40300 Shah Alam, Selangor, Malaysia'
+X51006619694 : attendu 'LOT F/L2A.4, LEVEL 2A FIRST WORLD PLAZA, FIRST WORLD'
+      predit  'First World Theme Park, Lot F/L2A.4; Level 28, First World'
+X51006867435 : attendu 'NO 15 JALAN BANDAR RAWANG 10 BANDAR BARU RAWANG'
+      predit  'Jalan Bandar Kawang 10, Handar Haru Rawang'
+X51006913023 : attendu '12, JALAN TAMPOI 7/4,KAWASAN PERINDUSTRIAN TAMPOI,81200 JOHOR BAHRU,JO'
+      predit  '16 May 2018 18:30'
+X51006913030 : attendu '12, JALAN TAMPOI 7/4,KAWASAN PERINDUSTRIAN TAMPOI,81200 JOHOR BAHRU,JO'
+      predit  '10 May 2018 12:32'
+X51007579726 : attendu 'NO.1 JALAN PJU 1A/46, OFF JALAN LAPANGAN TERBANG SUBANG PETALING JAYA '
+      predit  'JALAN PUS 1A, 47301 OFF JALAN LAPANGAN TERBANG SUBANG, PETALING JAYA, '
+X51007846301 : attendu '12, JALAN TAMPOI 7/4,KAWASAN PERINDUSTRIAN TAMPOI,81200 JOHOR BAHRU,JO'
+      predit  '40 Jun 2018 18:23'
+X51007846309 : attendu '12, JALAN TAMPOI 7/4,KAWASAN PERINDUSTRIAN TAMPOI,81200 JOHOR BAHRU,JO'
+      predit  '41 Jun 2018 18:32'
+X51007846370 : attendu '12, JALAN TAMPOI 7/4,KAWASAN PERINDUSTRIAN TAMPOI,81200 JOHOR BAHRU, J'
+      predit  '46 Jun 2018 18:25'
+X51008099089 : attendu 'NO.2, JALAN TEMENGGUNG 19/9, SEKSYEN 9, BANDAR MAHKOTA CHERAS, 43200 C'
+      predit  'No.2, Jalan Temenggung 19/9, Seksyen 9, Bandar Mahkota Cheras, 43200 C'
+X51008164525 : attendu 'NO 24, 25 & 26, JALAN PUSAT PERNIAGAAN BUNGA RAYA 4, PUSAT PERNIAGAAN '
+      predit  'JALAN PUSAT PERNIAGAAN BUNGA RAYA 4, PUSAT PERNIAGAAN BUNGA RAYA, SEME'
+
+##### total : 44 erreurs dont 26 avec la valeur presente dans l'OCR (corrigeables)
+X00016469622 : attendu '80.90'
+      predit  '100'
+      lignes du predit  : ['CASH : 100.00']
+      lignes de la ref  : ['elusive of GST) : 80.90']
+X51005442386 : attendu '$8.70'
+      predit  '870'
+      lignes du predit  : []
+      lignes de la ref  : ['Total Amount: $8.70', 'Nett Total: $8.70', '“CASH $8.70']
+X51005453801 : attendu '102.00'
+      predit  '402'
+      lignes du predit  : ['Total incl. of GST 402.00', 'Payment : 402.00']
+      lignes de la ref  : ['Subtotal ; 102.00']
+X51005605335 : attendu '21.00'
+      predit  '27. 38'
+      lignes du predit  : ['27. 38']
+      lignes de la ref  : ['21.00']
+X51005677328 : attendu '5.30'
+      predit  '30'
+      lignes du predit  : []
+      lignes de la ref  : ['1921 1 §.30 5.30 SR']
+X51005685355 : attendu '5.30'
+      predit  '530'
+      lignes du predit  : []
+      lignes de la ref  : ['Sub Total Incl. GST RM 5.30', 'Total RM 5,30']
+X51005719873 : attendu 'RM8.60'
+      predit  '60'
+      lignes du predit  : []
+      lignes de la ref  : ['Sub Total ~=—s RM8.60', 'Cash 8.60']
+X51005724621 : attendu '127.20'
+      predit  '150.00'
+      lignes du predit  : ['CASH : 150.00']
+      lignes de la ref  : ['101869 2 60.00 63.60 127.20 = SR', 'Total Sales (Inclusive of GST) : 127.20']
+X51005724629 : attendu '174.90'
+      predit  '200.00'
+      lignes du predit  : ['CASH : 200.00']
+      lignes de la ref  : ['100088 3 55.00 58.30 174.90 SR', 'Total Sales (Inclusive of GST) : 174.90']
+X51005757304 : attendu '35.40'
+      predit  '30.40'
+      lignes du predit  : ['TOTAL RH 30.40']
+      lignes de la ref  : ['SUB TOTAL (INCL. GST) 35.40']
+X51005806685 : attendu '29.00'
+      predit  '21000'
+      lignes du predit  : []
+      lignes de la ref  : ['1 27736 29.06 29.00', '164 29.00']
+X51006311764 : attendu '39.90'
+      predit  '1819'
+      lignes du predit  : []
+      lignes de la ref  : ['BNOGOCO8GO 1 * 39.90 39.90']
+X51006414599 : attendu '12.30'
+      predit  '20,00'
+      lignes du predit  : ['CASH 20,00']
+      lignes de la ref  : ['2 TOTAL 12.30']
+X51006414712 : attendu '39.60'
+      predit  '40.00'
+      lignes du predit  : ['Payment : 40.00']
+      lignes de la ref  : ['Grand Total : 39.60']
+X51006620191 : attendu '89.00'
+      predit  '8900'
+      lignes du predit  : []
+      lignes de la ref  : ['89.00 1 89.00 §', 'Total RM 89,00', 'GST § 6% 89.00 5.04']
+X51006867435 : attendu '2.28'
+      predit  '205'
+      lignes du predit  : []
+      lignes de la ref  : ['SUBIUTAL 2.28']
+X51006913051 : attendu '31.00'
+      predit  '51.00'
+      lignes du predit  : ['Paid: ©" 51.00']
+      lignes de la ref  : ['Sub Total: "31.00', 'Total Due (GST inc): 31.00']
+X51006913074 : attendu '6.70'
+      predit  '50.00'
+      lignes du predit  : ['Payment : 50.00']
+      lignes de la ref  : ['Grand Total : 6.70']
+X51007103681 : attendu '2.10'
+      predit  '210'
+      lignes du predit  : []
+      lignes de la ref  : ['9071503 foe eal 2.10', 'Total Incl. GST@6% RM 2, 10', 'CASH RM 2.10']
+X51007231365 : attendu '28.50'
+      predit  '2850'
+      lignes du predit  : []
+      lignes de la ref  : ['Total: 28.50']
+X51007339139 : attendu '10.00'
+      predit  '943'
+      lignes du predit  : []
+      lignes de la ref  : ['Total 10.00']
+X51007846350 : attendu '14.20'
+      predit  '20.20'
+      lignes du predit  : ['CASH : 20.20']
+      lignes de la ref  : ['i as 14.20', 'Total Sales (Excluding GST) : 14.20', 'Total Sales (Inclusive of GST) : 14.20']
+X51008099089 : attendu '9.60'
+      predit  '60'
+      lignes du predit  : []
+      lignes de la ref  : ['Total (Excluding GST): 9.60', 'Total cee of GST): 9.60', 'CASH : 9, 60']
+X51008114283 : attendu '11.25'
+      predit  '50.00'
+      lignes du predit  : ['CASH RM 50.00']
+      lignes de la ref  : ['TOTAL ROUNDED RM 11,25']
+X51008123586 : attendu '7.70'
+      predit  '8.00'
+      lignes du predit  : ['CASH 8.00 MYR 8.00']
+      lignes de la ref  : ['SUB TOTAL 7.70', 'GRAND TOTAL 7.70', 'SR Goobs 7.70 TAX 0.0']
+X51008164525 : attendu '30.45'
+      predit  '3050'
+      lignes du predit  : []
+      lignes de la ref  : ['S! 0.00 30.45 00']

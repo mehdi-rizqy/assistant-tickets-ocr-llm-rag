@@ -1,0 +1,602 @@
+{
+    "X00016469672": {
+        "company": "SOON HUAT MACHINERY ENTERPRISE",
+        "date": "11/01/2019",
+        "address": "NO.53 JALAN PUTRA 1, TAMAN SRI PUTRA, 81200 JOHOR BAHRU, JOHOR",
+        "total": "327.00"
+    },
+    "X51005361900": {
+        "company": "TEO HENG STATIONERY & BOOKS",
+        "date": "23/01/2018",
+        "address": "NO. 53, JALAN BESAR, 45600 BATANG BERJUNTAI, SELANGOR DARUL EHSAN, 03-3271 9872",
+        "total": "18.00"
+    },
+    "X51005361946": {
+        "company": "TEESCO",
+        "date": "18/03/2023",
+        "address": "49300 SERI KEMBANGAN, PER INDUS STRIAN BALAKON, KAWASAN",
+        "total": "50.00"
+    },
+    "X51005433492": {
+        "company": "UNIHAKKA INTERNATIONAL SDN BHD",
+        "date": "05/03/2018",
+        "address": "12, Jalan Tampoi 7/4, Kawasan Perindustrian 'Tampoi, 61200 Johor Bahru, Johor",
+        "total": "8.20"
+    },
+    "X51005433514": {
+        "company": "UNIHAKKA INTERNATIONAL-SDN BHD",
+        "date": "03/03/2018",
+        "address": "12, Jalan Tampoi 7/4, Kawasan Perindustrian 'Tampoi, 81200 Johor Bahru, Johor",
+        "total": "$8.20"
+    },
+    "X51005442327": {
+        "company": "UNIHAKKA INTERNATIONAL SDN BHD",
+        "date": "18/03/2048",
+        "address": "18 Mar 2048 18:25",
+        "total": "8.60"
+    },
+    "X51005442338": {
+        "company": "SDN BHD",
+        "date": "18/03/18",
+        "address": "379, Jalan Permas Satu, Banoar Baru Pernas Java, 91750 PLENTONG, JOHOR",
+        "total": "28.60"
+    },
+    "X51005442392": {
+        "company": "UNIHAKKA INTERNATIGNAL SDN BHD",
+        "date": "29/03/2018",
+        "address": "29 Mar 2018 48:19",
+        "total": "$7.10"
+    },
+    "X51005447848": {
+        "company": "RESTAURANT SDN BHD",
+        "date": "06/01/18",
+        "address": "54, JALAN SS23/11, TAMAN SEA, 47400 PETALING JAYA, SELANGOR",
+        "total": "53.55"
+    },
+    "X51005447860": {
+        "company": "AEON CO. (M) BHD",
+        "date": "29/06/2018",
+        "address": "SRD FLR, AEON TAMAN MALURT SC, JUN JEJAKA, TAMAN MALURI, CHERAS, 56100 KUALA LUMPUR",
+        "total": "50,760"
+    },
+    "X51005453729": {
+        "company": "LIAN HING STATIONERY SDN BHO.",
+        "date": "11/01/2023",
+        "address": "NO.32 & 33, JALAN SR 19. SEKSYEN 9. TAMAN SERDANG RAYA, 43300 SERI KEMBANGAN. SELANGOR",
+        "total": "1350.00"
+    },
+    "X51005568881": {
+        "company": "HON HWA HARDWARE TRADING",
+        "date": "21/09/2017",
+        "address": "NO 37, JALAN MANIS 7, TAMAN SEGAR, §6100 CHERAS, KUALA LUMPUR, +603-91 30 2672",
+        "total": "10.40"
+    },
+    "X51005568884": {
+        "company": "MR. D.I.Y. SDN BHD",
+        "date": "24-11-17",
+        "address": "LOT 1851-A & 1851-B, JALAN KPB 6, KAWASAN PERINDUSTRIAN BALAKONG, 43300 SERI KEMBANGAN, SELANGOR",
+        "total": "4.00"
+    },
+    "X51005577192": {
+        "company": "RECEIPT #2 CSONOSLIG0 DATE: 04/12/2017",
+        "date": "04/12/2017",
+        "address": "NO 123, LOT 456, UNIT 789",
+        "total": "8.70"
+    },
+    "X51005605286": {
+        "company": "AEON CO. (M) BHD",
+        "date": "09/02/2018",
+        "address": "JLN JEJAKA, TAMAN MALURT, CHERAS, 55100 KUALA LUMPUR",
+        "total": "5.90"
+    },
+    "X51005605333": {
+        "company": "POPULAR BOOK. CO. (M) SDN BHD",
+        "date": "07/01/18",
+        "address": "No 8, Jalan 7/1198, Desa Tun Razak, 6000 Kuala Lumpur, Nalaysis, KL FESTIVAL CITY MALL",
+        "total": "31.45"
+    },
+    "X51005663273": {
+        "company": "SYARIKAT PERNIAGAAN GIN KEE",
+        "date": "04/12/2017",
+        "address": "NO 290, JALAN AIR PANAS, SETAPAK, 53200, KUALA LUMPUR",
+        "total": "47.70"
+    },
+    "X51005663279": {
+        "company": "SYARIKAT PERNIAGAAN GIN KEE",
+        "date": "28/12/2017",
+        "address": "NO 290, JALAN AIR PANAS, SETAPAK, 53200, KUALA LUMPUR",
+        "total": "148.40"
+    },
+    "X51005663280": {
+        "company": "Chili’s Grill & Bar LCC",
+        "date": "12/04/2023",
+        "address": "T.A.$ Leisure Sdn Bhd",
+        "total": "102.39"
+    },
+    "X51005676538": {
+        "company": "SYARIKAT PERNIAGAAN GIN KEE",
+        "date": "04/01/2018",
+        "address": "NO 290, JALAN AIR PANAS, SETAPAK, $3200, KUALA LUMPUR",
+        "total": "44.73"
+    },
+    "X51005677332": {
+        "company": "SYARIKAT PERNIAGAAN GIN KEE",
+        "date": "12/01/2018",
+        "address": "NO 290, JALAN AIR PANAS, SETAPAK, 53200, KUALA LUMPUR",
+        "total": "7.95"
+    },
+    "X51005711445": {
+        "company": "RESTORAN WAN SHENG",
+        "date": "12/03/2018",
+        "address": "No.2, Jalan Temenggung 19/9, Seksyen 9, Bandar Mahkota Cheras, 43200 Cheras, Selangor",
+        "total": "7.00"
+    },
+    "X51005711447": {
+        "company": "RESTORAN WAN SHENG",
+        "date": "14/03/2018",
+        "address": "No.2, Jalan Temenggung 19/9, Seksyen 9, Bandar Mahkota Cheras, 43200 Cheras, Selangor",
+        "total": "2.30"
+    },
+    "X51005711454": {
+        "company": "PappaRich BMC",
+        "date": "24/03/2018",
+        "address": "NO.19 & 21 JALAN TEMENGGUNG 23/9 BANDAR MAHKOTA CHERAS 43200 SELANGOR DARUL EHSAN, MALAYSIA",
+        "total": "72.93"
+    },
+    "X51005719864": {
+        "company": "FUN N CHEER (MALURD",
+        "date": "08/01/2018",
+        "address": "LOT 37634, JALAN 4/37A, TAMAN BUKIT MALURI, 52100 KUALA LUMPUR",
+        "total": "28.11"
+    },
+    "X51005719883": {
+        "company": "99 SPEED MART $/B",
+        "date": "17/12/2018",
+        "address": "LOT P.T. 2811, JALAN ANGSA, TAMAN BERKELE, 41150 KLANG, SELANGOR, 1342-JLN DEVELOPMENT",
+        "total": "106.50"
+    },
+    "X51005719896": {
+        "company": "THE STORE (HALAYSIA> SDN BHD (Bi99K)",
+        "date": "14-01-2018",
+        "address": "LOT 34817 JALAN BATU ANBAR, TAMAN KOK LIGH, 51200 KUALA LUMPURS, OST REG. NO",
+        "total": "5.80"
+    },
+    "X51005719899": {
+        "company": "LITTLE CRAVINGS SDN BHD",
+        "date": "18-03-2018",
+        "address": "7, JIn SS21/34, 47400 PJ",
+        "total": "53.60"
+    },
+    "X51005722699": {
+        "company": "POPULAR BOOK CO. (M) SDN BHD",
+        "date": "11/02/18",
+        "address": "No 8, Jalan 7/118B, Desa ae Razak, 56000 Kuala Lumpur, Malaysia",
+        "total": "11. 80"
+    },
+    "X51005757243": {
+        "company": "CO. (M) SDN BHD",
+        "date": "11/03/18",
+        "address": "56000 Kuala!umpur, Malaysi.",
+        "total": "5. 75"
+    },
+    "X51005757323": {
+        "company": "MR. D.I.Y. (M) SDN BHO",
+        "date": "26-03-18",
+        "address": "LOT 1851-A & 1851-B, JALAN KPB 6, KAWASAN PERINDUSTRIAN BALAKONG, 43300 SERI KEMBANGAN, SELANGOR",
+        "total": "28.00"
+    },
+    "X51005806702": {
+        "company": "SINNATHAMBY HOLDINGS SDN. BHD.",
+        "date": "06/02/2018",
+        "address": "NO.17, 18 & 41, JALAN BESAR, 39100 BRINCHANG, CAMERON HIGHLANDS, PAHANG",
+        "total": "13.50"
+    },
+    "X51005806716": {
+        "company": "ADVANCO COMPANY",
+        "date": "12/01/2017",
+        "address": "NO 1&3, Jalan Wangsa Delima 12, Wangsa Link, Wangsa Maju, 53300 Kuala Lumpur",
+        "total": "7.00"
+    },
+    "X51005889296": {
+        "company": "TKANO HANDEL SON BHD",
+        "date": "25/04/18",
+        "address": "IKEA Cheras, No 2A wala Rochian, Taman Malur, 55100 LUMPUR",
+        "total": "22.00"
+    },
+    "X51006008074": {
+        "company": "PRINT EXPERT SDN BHD",
+        "date": "12/01/2018",
+        "address": "NO 18, 20, 22, JALAN BUNGA TANJONG 2/16, 40600 SHAH ALAM, SELANGOR",
+        "total": "4.30"
+    },
+    "X51006008091": {
+        "company": "POPULAR BOOK CO. (M) SDN BHD",
+        "date": "05/03/18",
+        "address": "56000 Kuala Lumpur, Malaysia",
+        "total": "9. 90"
+    },
+    "X51006008095": {
+        "company": "BOON SENG PAPER SDN BHD",
+        "date": "19/03/2018",
+        "address": "12, JALAN BUNGA TANJUNG, 2/16 SEKSYEN 2, 40000 SHAH ALAM, SELANGOR",
+        "total": "31.80"
+    },
+    "X51006008197": {
+        "company": "RELAIS TOTAL QULMES",
+        "date": "30/03/2018",
+        "address": "15000 KHEMISSET",
+        "total": "56.00"
+    },
+    "X51006311767": {
+        "company": "TONYMOLY VIVA CITY",
+        "date": "29/03/2018",
+        "address": "UNIT L1-044B, VIVACITY MEGAMALL, JALAN WAN ALHI, 93350 KUCHING, SARAWAK",
+        "total": "1819"
+    },
+    "X51006327978": {
+        "company": "Y@@ SOON FATT S/R",
+        "date": "09/02/2017",
+        "address": "LUI 1504, BATU 8 1/2, JALAN KLANG LAMA, 46000 PETALING JAYA, SELANGOR",
+        "total": "362.50"
+    },
+    "X51006328913": {
+        "company": "BEMED (SP) SDN. BHD.",
+        "date": "10/04/2023",
+        "address": "No.49, Jalan Dinar Uae, Subang Perdana, 40150 Shah Alam, Selangor 0.E.",
+        "total": "465.00"
+    },
+    "X51006329399": {
+        "company": "LIVES PuaRHACY SDN BHD",
+        "date": "31/03/2017",
+        "address": "69 JALAN NOVA US/N, SEESYEN US SUBANG RE",
+        "total": "12.145"
+    },
+    "X51006350763": {
+        "company": "Gl HAMDICRAFT & TAILTHING",
+        "date": "10/05/2023",
+        "address": "79, JALAN RANCIL, OFF JALAB BUD, 5700 KUALA LUMPUR, MALAYSIA",
+        "total": "8.77"
+    },
+    "X51006387812": {
+        "company": "» JUN BIW ised",
+        "date": "12/05/2023",
+        "address": "123 Main St, Suite 456, Anytown, USA",
+        "total": "87.50"
+    },
+    "X51006389893": {
+        "company": "UN-SPARKLE TRADING SDN BHD",
+        "date": "21/10/2017",
+        "address": "No. 24, Batu Tato, Ujang Balakong, 43200 Cheras, Sel.",
+        "total": "250.00"
+    },
+    "X51006389963": {
+        "company": "ELKEN SERVICE SON BHD",
+        "date": "10/10/2017",
+        "address": "2920/1, JALAN JINJANG INDAH 1, JINJANG UT RA, 52000 KEPONG, KUALA LUMPUR",
+        "total": "250.00"
+    },
+    "X51006392122": {
+        "company": "THANK YOU AND DO VISIT U",
+        "date": "12/01/2023",
+        "address": "3KB",
+        "total": "4.00"
+    },
+    "X51006392299": {
+        "company": "CEIPT",
+        "date": "00/01/2017",
+        "address": "49, Jalan Dinar, LIS/G, Subang Perdana, 40150 Shah Alam, Selangor D4, 03-7845 8155",
+        "total": "166.00"
+    },
+    "X51006392313": {
+        "company": "CUPER.SEVEN CASH 6 CARRY SEN SHO 3? (5 = Or",
+        "date": "22-06-2017",
+        "address": "KO. 1 Jalan Euro 1, Cff Jalan Batu Tiga, Shah 4lam, 40159, Shah Alam, Selangor",
+        "total": "28.05"
+    },
+    "X51006393377": {
+        "company": "2174 A&W SARSA $",
+        "date": "31/07/2023",
+        "address": "2174 A&W SARSA",
+        "total": "12.70"
+    },
+    "X51006414392": {
+        "company": "DI HUAN YA RESTAURANT",
+        "date": "07/04/2018",
+        "address": "5,JALAN PERMAS 104, BANDAR BARU PERMAS JAYA, 81750 JOHOR BAHRU JOHOR",
+        "total": "35.00"
+    },
+    "X51006414431": {
+        "company": "UNIHAKKA INTERNATIONAL SDN BHD",
+        "date": "03/04/2018",
+        "address": "03 Jalan Tampoi 7/4, Kawasan Perindustrian Tampoi, 81200 Johor Bahru, Johor",
+        "total": "$7.10"
+    },
+    "X51006414674": {
+        "company": "Domino's Pizza",
+        "date": "17/04/18",
+        "address": "No.12, Jalan Permas Jaya 10, Bandar Baru Permas Jaya, 81750 Masai, Johor",
+        "total": "3.90"
+    },
+    "X51006414680": {
+        "company": "AEON CO. (M) BHD",
+        "date": "08/04/2018",
+        "address": "JLN JEJAKA, TAMAN MALURT, CHERAS, 55100 KUALA LUMPUR",
+        "total": "1009 001 0010447"
+    },
+    "X51006502531": {
+        "company": "FamilyMart",
+        "date": "16/04/2018",
+        "address": "No 16A, Jalan Ascaka U8/83, Bukit Jelutong, 40150 Shah Alam, Selangor, DE.",
+        "total": "50.00"
+    },
+    "X51006502533": {
+        "company": "CITY MILK",
+        "date": "19/04/2018",
+        "address": "LOT-18A-2, BERJAVA TIMES SQUARE, KUALA LUMPUR",
+        "total": "50.00"
+    },
+    "X51006555817": {
+        "company": "WAKASSAR FRESH MARKET SDN BHD",
+        "date": "25/07/2017",
+        "address": "JALAN 5S 15/4b, 47560 SUBANG J&1A, SELANGOR",
+        "total": "3"
+    },
+    "X51006556815": {
+        "company": "HAKASSAR FRESH MARKET SON BHO",
+        "date": "2617/09/65",
+        "address": "JALAN SS 15/48, NO. 4 & 6, GROUND FLOOR, JALAN PESELUR 23/1, 40300 SHAH ALAM, SELANGOR",
+        "total": "54.15"
+    },
+    "X51006556825": {
+        "company": "GARDENIA BAKERIES (KL) SDN BHD",
+        "date": "28/09/2017",
+        "address": "JALAN SS 15/48, 47500 SUBANG JAYA, SELANGOR",
+        "total": "48.04"
+    },
+    "X51006556838": {
+        "company": "GARDENIA BAKERIES (KL) SDN BHD",
+        "date": "19/02/2017",
+        "address": "Lot 3, Jalan Pelabur 23/1, 40300 Shah Alam, Selangor, Malaysia",
+        "total": "22,58"
+    },
+    "X51006557170": {
+        "company": "GARDENIA BAKERIES (KL) SDN BHD",
+        "date": "29/10/2017",
+        "address": "40300 Shah Alam, Selangor",
+        "total": "58.86"
+    },
+    "X51006557185": {
+        "company": "GARDENFA BAKERIES (KL) SDN BELD",
+        "date": "17/10/2017",
+        "address": "JALAN SS 15/4B, 47500 SUBANG JAYA, SELANGOR",
+        "total": "110.46"
+    },
+    "X51006557195": {
+        "company": "GARDENIA BAKERIES (KL) SDN BHD",
+        "date": "12/10/2017",
+        "address": "40300 Shah Alam, Selangor, 40300 Shah Alam, Selangor, Malaysia",
+        "total": "59,54"
+    },
+    "X51006557202": {
+        "company": "GARDENIA pe RIE S(KL)SDN BILD",
+        "date": "08/10/2004",
+        "address": "40300 Shah Alam, Selangor",
+        "total": "46.06"
+    },
+    "X51006619343": {
+        "company": "MR. D.1.¥. (RUCHAL) SDN BHD",
+        "date": "17-04-16",
+        "address": "LOT i85i-A & 1851-B, JALAN KPB 4, KAWASAN PERINDUSTRIAN BALAKONG, 43300 SERT KEMBANGAN, SELANGOR",
+        "total": "22.90"
+    },
+    "X51006619696": {
+        "company": null,
+        "date": null,
+        "address": null,
+        "total": null
+    },
+    "X51006619697": {
+        "company": "OLD ASTA",
+        "date": "13/02/2016",
+        "address": "LG226, LOT 1, UTAMA SHOPPING CENTRE, LEBUH BANDAR UTAMA, 47809 PETALING JAYA, SELANGOR",
+        "total": "100.00"
+    },
+    "X51006619698": {
+        "company": "MR. De1.¥. (4) SDN BHD",
+        "date": "25/O1/146",
+        "address": "LOT 1851-A & 1851-R, JALAN KPB 4, KAWASAN PERINDUSTRIAN BALAKONG, 43300 SERI KEMRANGAN, SELANGOR",
+        "total": "21.00"
+    },
+    "X51006620189": {
+        "company": "99 SPEED WART S/B",
+        "date": "11-05-16",
+        "address": "JALAN KAPAR, MUKIK KAPAR, 42100 KLANG, SELANGOR",
+        "total": "177.22"
+    },
+    "X51006620414": {
+        "company": "EDEN IMPRESSION SDN BHD",
+        "date": "20/10/2016",
+        "address": "Lot NO : 20, Level UG1, Publika Solaris, Dutamas, No 1, Jalan Dutamas, 50480 KL",
+        "total": "RM9.75"
+    },
+    "X51006679216": {
+        "company": "FACE TO FACE NOODLE HOUSE",
+        "date": "21/05/2018",
+        "address": "No.25, Jalan Metro Perdana Barat 2, Taman Usahawan Kepong, Kepong Utara, 52100 Kuala Lumpur.",
+        "total": "31.60"
+    },
+    "X51006913024": {
+        "company": "UNIHAKKA INTERNATIONAL SDN BHD",
+        "date": "14/05/2018",
+        "address": "14 May 2018 18:10",
+        "total": "8.90"
+    },
+    "X51006913031": {
+        "company": "UNIHAKKA INTERNATIONAL SDN BHD",
+        "date": "09/05/2018",
+        "address": "12, Jalan Tampoi 7/4, Kawasan Perindustrian Tampoi, 81200 Johor Bahru, Johor",
+        "total": "$6.60"
+    },
+    "X51006913070": {
+        "company": "UNIHAKKA INTERNATIONAL SDN BHD",
+        "date": "24/05/2018",
+        "address": "24 May 2018 18:29",
+        "total": "8.40"
+    },
+    "X51007231336": {
+        "company": "UNIHAKKA INTERNATIONAL SDN BHD",
+        "date": "13/05/2018",
+        "address": "13, Jalan Tampoi 7/4, Kawasan Perindustrian Tampoi, 81200 Johor Bahru, Johor",
+        "total": "8.70"
+    },
+    "X51007231370": {
+        "company": "THE MARCO_POLO KITCH",
+        "date": "06/05/2018",
+        "address": "BUKIT TNDAH, 81200 JOHOR BAHRU, JOHOR",
+        "total": "8.70"
+    },
+    "X51007339094": {
+        "company": "SANYO STATIONERY SHOP",
+        "date": "22/05/2017",
+        "address": "NO. 31G&33G, JALAN SETIA INDAH X ,U13/x, 40170 SETIA ALAM",
+        "total": "35.00"
+    },
+    "X51007339095": {
+        "company": "SANYO STATIONERY SHOP",
+        "date": "05/09/2017",
+        "address": "NO. 31G&33G, JALAN SETIA INDAH X /U13/X, 40170 SETIA ALAM",
+        "total": "14.90"
+    },
+    "X51007339100": {
+        "company": "SANYU SUPPLY SDN BHD",
+        "date": "13/04/2023",
+        "address": "NO. 31G&33G, JALAN SETIA INDAH X ,U13/X, 40170 SETIA ALAM",
+        "total": "8.70"
+    },
+    "X51007339651": {
+        "company": "SETIAa ALAM",
+        "date": "24/01/2023",
+        "address": "NO. 17-6, JALAN SETIA -THDAH, X, SETA ALAM, SEKSYEN WIS, 4070 SHAH AL An",
+        "total": "8.00"
+    },
+    "X51007419197": {
+        "company": "myNEWS Retail SB FXA BISON STORES SB",
+        "date": "28/06/2018",
+        "address": "UNIT 105, BLOCK A,PUSAT DAGANGAN PHiLEO DAMANSARA, NO. 9, JALAN 16/11,,46350,PETALING JAYA,SELANGOR",
+        "total": "6.00"
+    },
+    "X51007846270": {
+        "company": "MOONLIGHT CAKE HOUSE SDN BHD",
+        "date": "04/08/2018",
+        "address": "No.1, Jalan Permas 10/5, Bandar Baru Permas Jaya, 91750 Johor Bahru, Johor",
+        "total": "21.83"
+    },
+    "X51008030566": {
+        "company": "RESTORAN WAN SHENG",
+        "date": "13/04/2018",
+        "address": "No.2, Jalan Temenggung 19/9, Seksyen 9, Bandar Mahkota Cheras, 43200 Cheras, Selangor",
+        "total": "8.60"
+    },
+    "X51008042782": {
+        "company": "RESTORAN WAN SHENG",
+        "date": "02/04/2018",
+        "address": "No.2, Jalan Temenggung 19/9, Seksyen 9, Bandar Mahkota Cheras, 43200 Cheras, Selangor",
+        "total": "6.70"
+    },
+    "X51008042791": {
+        "company": "RESTORAN WAN SHENG",
+        "date": "06/05/2022",
+        "address": "Jalan Temenagung 19/9, Seksyen 9, Bandar Mahkota Cheras, 43200 Cheras Selangor, Malaysia",
+        "total": "2.40"
+    },
+    "X51008099044": {
+        "company": "RESTORAN WAN SHENG",
+        "date": "06/01/2018",
+        "address": "No.2, Jalan Temenggurig 19/9, Seksyen 9, Bandar Mahkota Cheras, 43200 Cheras, Selangor",
+        "total": "6.50"
+    },
+    "X51008099081": {
+        "company": "RESTORAN WAN SHENG",
+        "date": "06/01/2023",
+        "address": "No.2, Jalan Temenggung 19/4, Seksyen 9, Bandar Mahkota Cheras, 43200 Cheras, Selangor",
+        "total": "4.80"
+    },
+    "X51008114260": {
+        "company": "99 SPEED MART S/B",
+        "date": "02-05-18",
+        "address": "LOT P.7. 2841, JALAN ANGSA, TAMAN BERKELEY, 41150 KLANG, SELANGOR",
+        "total": "24.00"
+    },
+    "X51008114281": {
+        "company": "99 SPEED MART 5/8 ($)",
+        "date": "04-06-18",
+        "address": "LOT PLT. 2811, JALAN ANGSA, TAMAN BERKELEY, 41150 KLANG, SELANGOR",
+        "total": "23.40"
+    },
+    "X51008123599": {
+        "company": "OGN GROUP SDN BHD",
+        "date": "17/06/2018",
+        "address": "Roc: No.29M, Jalan Dinar G U3/G, Seksyen U3, Subang Perdana, 40150 Shah Alam 013-336 3999",
+        "total": "28.30"
+    },
+    "X51008142030": {
+        "company": "ONE ONE THREE SEAFOOD RESTAURANT SDN BHD",
+        "date": "05-06-2018",
+        "address": "NO.1, TAMAN SRI DENGKIL, JALAN AIR HITAM, 43800 DENGKIL, SELANGOR",
+        "total": "52.00"
+    },
+    "X51008142038": {
+        "company": "SPEED. MART 5/B (519537-%)",
+        "date": "25/02/2023",
+        "address": "LOT P.7. 2811, Jalan Angsa, Tamansibaya, 1150 Klang Selangor, 25-Dengkil",
+        "total": "27.90"
+    },
+    "X51008142060": {
+        "company": "KEDAI PAPAN YEW CHUAN",
+        "date": "11/05/2023",
+        "address": "LOT 276 JALAN BANTING, 43800 DENGKIL, SELANGOR",
+        "total": "121.90"
+    },
+    "X51008145450": {
+        "company": "GH DISTRIBUTOR & MARKETING SON BHD",
+        "date": "20/06/2018",
+        "address": "216, Macalister Road, 10400 Penang, 18400 Penang",
+        "total": "85.20"
+    },
+    "X51008164510": {
+        "company": "OCEAN 1 PACKAGING ENTERPRISE",
+        "date": "27/06/2018",
+        "address": "41-1, JLN RADIN ANUM 2, SRI PETALING. 57000 KUALA LUMPUR",
+        "total": "152.00"
+    },
+    "X51008164524": {
+        "company": "MR. D.I.¥. (M) SDN BHD",
+        "date": "15-07-18",
+        "address": "LOT 1851-A & 1851-B, JALAN KPB 6, KAWASAN PERINDUSTRIAN BALAKONG, 43300 SERI KEMBANGAN, SELANGOR",
+        "total": "7.15"
+    },
+    "X51008164991": {
+        "company": "ONE ONE THREE SEAFOOD RESTAURANT SDN BHD",
+        "date": "13/06/2018",
+        "address": "1, TAMAN SRI DENGKIL, JALAN AIR HITAM, 43800 DENGKIL, SELANGOR.",
+        "total": "35.00"
+    },
+    "X51008164992": {
+        "company": "ONE ONE THREE SEAFOOD RESTAURANT SDN BHD",
+        "date": "30/05/2018",
+        "address": "NO.1, TAMAN SRI DENGKIL, JALAN AIR HITAM, 43800 DENGKIL, SELANGOR",
+        "total": "87.45"
+    },
+    "X51008164996": {
+        "company": "GNE ONE THREE SEAFOOD RESTAURANT SDN BHD",
+        "date": "17-06-2018",
+        "address": "NO.1, TAMAN SRI DENGKIL, JALAN AIR HITAM, 43800 DENGKIL, SELANGOR.",
+        "total": "58.00"
+    },
+    "X51008164998": {
+        "company": "ONE ONE THREE SEAFOOD RESTAURANT SDN BHD",
+        "date": "20-06-2018",
+        "address": "NO.1, TAMAN SRI DENGKIL, JALAN AIR HITAM, 43800 DENGKIL, SELANGOR",
+        "total": "38.00"
+    }
+}

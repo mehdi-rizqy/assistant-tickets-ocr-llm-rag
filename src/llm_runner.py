@@ -38,7 +38,11 @@ ap.add_argument("--sortie", required=True)
 ap.add_argument("--reuse-pred")
 ap.add_argument("--reuse-ocr")
 ap.add_argument("--retry-errors", action="store_true")
+ap.add_argument("--prompt", choices=["v1", "v2"], default="v1")
 a = ap.parse_args()
+if a.prompt == "v2":
+    from prompt_v2 import construire
+    PROMPT_SYSTEME = construire(PROMPT_SYSTEME)
 
 ids = Path(a.liste).read_text(encoding="utf-8").split()
 sortie = Path(a.sortie)
@@ -72,7 +76,7 @@ for i in ids:
         a_faire.append(i)
 sauver()
 print(f"{len(ids)} tickets ; {len(res) - reutilises} deja faits (reprise) ; {reutilises} reutilises (texte identique) ; {len(a_faire)} a passer au LLM")
-print(f"modele {MODELE} ; options {OPTIONS} ; prompt lu dans src/extracteur_llm.py\n")
+print(f"modele {MODELE} ; options {OPTIONS} ; prompt {a.prompt} (v1 lu dans src/extracteur_llm.py)\n")
 
 nouveau = not temps_csv.exists()
 with open(temps_csv, "a", newline="", encoding="utf-8") as ft:
