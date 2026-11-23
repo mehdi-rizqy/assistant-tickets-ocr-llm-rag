@@ -57,3 +57,26 @@ Un petit modele (1,5 milliard de parametres) ; reglage sur 100 images seulement 
 - Post-traitement deterministe (a) : applique aux predictions deja faites, donc sans bruit. Il est garde, champ par champ, si corrigees > cassees.
 - Changement de prompt ou de parametres (b, c) : il faut repasser le LLM, donc le bruit s'ajoute. La v2 est adoptee seulement si la somme sur les 4 champs de (corrigees - cassees) est >= +5 (bruit mesure : 3 basculements sur 400 evaluations champ par ticket), ET si le nombre de documents a 4 champs corrects ne baisse pas. Cette marge remplace "somme > 0".
 - Une seule iteration : la version testee sur le developpement est la version finale.
+
+## Changements v2 (decides d'apres les erreurs du JEU DE REGLAGE, reports/erreurs_reglage_llm.txt ; v1 reglage : company 63, date 69, address 50, total 56)
+Comptes par categorie = lecture de ce fichier (approximatifs).
+
+### P : post-traitement des predictions deja faites (src/postproc.py ; sans LLM, sans extracteur par regles)
+- P1 company+address : retirer numeros d'enregistrement ("(139386 X)", "989625-A"), numeros de TVA ou de telephone de 9 chiffres ou plus, "COMPANY NO: ..." en tete, et tout ce qui suit Tel / Fax / Wax / GST (company : 9 tickets du reglage ; address : environ 7)
+- P2 company : reprendre la ligne OCR complete si la prediction n'en est qu'une partie courte (<= 30 caracteres de plus) ; ajouter la ligne suivante si c'est une forme juridique (CO. (M) SDN BHD...) (environ 8 tickets)
+- P2 address : reprendre le numero (NO, LOT, UNIT, chiffre) qui precede le debut de l'adresse sur la meme ligne OCR (environ 8 tickets)
+- P3 total : "870" -> "8.70" si une ligne contenant TOTAL porte un montant aux memes chiffres et si aucun montant egal a 870 n'existe (5 tickets)
+
+### Prompt v2 (src/prompt_v2.py) : 3 lignes remplacees, le reste du prompt v1 est inchange
+- company : avec la forme juridique imprimee, sans numero d'enregistrement
+- address : complete, en commencant par le numero, sans telephone/fax/TVA/numero d'enregistrement, "jamais une date ni une heure" (7 tickets ou une date est renvoyee)
+- total : "montant total a payer" (TOTAL, GRAND TOTAL, TOTAL INCL GST), avec decimales ; PAS l'argent donne (CASH, PAYMENT, PAID) ni la monnaie (10 tickets du reglage : argent donne pris pour le total)
+
+### Ecartes
+- date (3 corrigeables sur 31) ; les 7 adresses "date" par post-traitement ; un repli du total vers l'extracteur par regles (melangerait les deux methodes et fausserait Q2)
+
+### Mesures et decision (fixees avant de coder ; critere de 3.1 ; developpement, texte reduire_2500)
+Variantes : v1 (resultats_llm_v1_dev.json), v1+P, v2prompt (run LLM avec --prompt v2), v2prompt+P.
+1. P : champ par champ, garde si corrigees > cassees entre v1 et v1+P (deterministe).
+2. Prompt v2 : compare v1+P a v2prompt+P ; adopte si la somme sur les 4 champs de (corrigees - cassees) >= +5 ET si le nombre de documents a 4 champs corrects ne baisse pas. Sinon on garde le prompt v1.
+3. Systeme final LLM v2 = prompt retenu + champs de P retenus. Une seule iteration : aucune modification apres avoir vu ces mesures.
