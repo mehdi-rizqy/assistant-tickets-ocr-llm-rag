@@ -100,3 +100,23 @@ Regles v2b (rappel, reglees sur ces images) : 74, 72, 61, 74, 35 ; regles v1 : 6
 - Les idees de post-traitement viennent des erreurs du jeu de reglage ; quelques-unes (numero d'enregistrement conserve) avaient aussi ete vues sur le developpement avant la mise en place du jeu de reglage.
 - v2 sans echec d'extraction ; le ticket X51005719883 (boucle en v1) passe en 7,5 s : un seul cas.
 - Les regles ont ete reglees sur le developpement, le LLM sur le jeu de reglage : l'ecart entre les deux methodes est mesure sur un jeu qui avantage les regles.
+
+## Resultats v2 sur le developpement (texte reduire_2500, critere de 3.1)
+| variante | company | date | address (/99) | total | 4 champs |
+| v1 | 52 | 71 | 51 | 58 | 18 |
+| v1 + P | 66 | 71 | 62 | 61 | 31 |
+| v2 prompt seul | 50 | 71 | 51 | 69 | non releve |
+| v2 prompt + P | 71 | 71 | 59 | 69 | 32 |
+Regles v2b (rappel, reglees sur ces images) : 74, 72, 61, 74, 35 ; regles v1 : 63, 72, 44, 64, 20.
+
+## Decisions (regles du protocole appliquees mecaniquement)
+- P (post-traitement) : v1 -> v1+P : company +14/0, address +11/0, total +3/0 (corrigees/cassees). Garde pour les 3 champs.
+- Prompt v2 : v1+P -> v2+P : company +6/-1, date +1/-1, address +5/-8, total +8/0 ; somme = +10 >= +5 ; documents a 4 champs corrects : 31 -> 32 (ne baisse pas). Prompt v2 ADOPTE.
+- Systeme final du LLM : prompt v2 + P (company, address, total). Tag v2-llm.
+
+## Reserves (pour le rapport)
+- L'adresse recule de 3 tickets avec le prompt v2 (5 corrigees, 8 cassees) : au niveau du bruit mesure (3). La ligne du prompt sur l'adresse n'est pas validee individuellement.
+- Company (+5) et total (+8) depassent le bruit mesure (0 basculement pour ces champs).
+- Les idees de post-traitement viennent des erreurs du jeu de reglage ; quelques-unes (numero d'enregistrement conserve) avaient aussi ete vues sur le developpement avant la mise en place du jeu de reglage.
+- v2 sans echec d'extraction ; le ticket X51005719883 (boucle en v1) passe en 7,5 s : un seul cas.
+- Les regles ont ete reglees sur le developpement, le LLM sur le jeu de reglage : l'ecart entre les deux methodes est mesure sur un jeu qui avantage les regles.
