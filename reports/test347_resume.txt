@@ -1,0 +1,56 @@
+=== Evaluation : data\test_list_complete.txt (347 tickets), split test, texte OCR data\processed\test_ocr_reduire_2500 ===
+Critere de 3.1 : date et total exacts ; similarite >= 0,90 pour company et address.
+
+bras          champ      correct     %  plafond   cond. plafond  hors plafond
+regles_v2b    company    249/347    72      283        245/283              4
+regles_v2b    date       240/347    69      243        240/243              0
+regles_v2b    address    181/347    52      298        179/298              2
+regles_v2b    total      215/347    62      272        215/272              0
+regles_v2b    4 champs    76/347
+llm_v2_brut   company    184/347    53      283        182/283              2
+llm_v2_brut   date       231/347    67      243        222/243              9
+llm_v2_brut   address    179/347    52      298        179/298              0
+llm_v2_brut   total      232/347    67      272        228/272              4
+llm_v2_brut   4 champs    67/347
+llm_v2_pp     company    238/347    69      283        234/283              4
+llm_v2_pp     date       231/347    67      243        222/243              9
+llm_v2_pp     address    199/347    57      298        198/298              1
+llm_v2_pp     total      232/347    67      272        228/272              4
+llm_v2_pp     4 champs    89/347
+Plafond de l'OCR : les 4 champs sont presents (approx 0,90) dans le meme texte pour 171 / 347 tickets
+
+Baseline triviale du total (plus grand montant) : 137 / 347
+
+=== Erreurs : valeur absente de l'OCR | rien renvoye | mauvaise valeur ===
+regles_v2b    company    98 erreurs = 60 | 1 | 37
+regles_v2b    date      107 erreurs = 104 | 0 | 3
+regles_v2b    address   166 erreurs = 47 | 32 | 87
+regles_v2b    total     132 erreurs = 75 | 0 | 57
+llm_v2_brut   company   163 erreurs = 62 | 2 | 99
+llm_v2_brut   date      116 erreurs = 95 | 1 | 20
+llm_v2_brut   address   168 erreurs = 49 | 0 | 119
+llm_v2_brut   total     115 erreurs = 71 | 1 | 43
+llm_v2_pp     company   109 erreurs = 60 | 2 | 47
+llm_v2_pp     date      116 erreurs = 95 | 1 | 20
+llm_v2_pp     address   148 erreurs = 48 | 2 | 98
+llm_v2_pp     total     115 erreurs = 71 | 1 | 43
+
+Echecs d'extraction du LLM (comptes comme faux) : 1 ['X51005365187']
+
+=== COMPARAISON PRINCIPALE : LLM v2 + P contre regles v2b (apparie, ticket par ticket) ===
+champ      les deux  LLM seul  regles seules  aucun  ecart (pts)             IC 95 %  p signe  verdict
+company         222        16             27     82         -3.2       [-6.9 ; +0.6]    0.126  difference non demontree
+date            220        11             20     96         -2.6       [-5.8 ; +0.6]    0.150  difference non demontree
+address         132        67             49     99         +5.2      [-0.9 ; +11.2]    0.114  difference non demontree
+total           196        36             19     96         +4.9       [+0.9 ; +8.9]    0.030  LLM meilleur
+4 champs         50        39             26    232         +3.7       [-0.6 ; +8.1]    0.136  difference non demontree
+
+=== Information : effet du post-traitement P (LLM v2 brut contre LLM v2 + P) ===
+company   corriges 59 | casses 5
+date      corriges 0 | casses 0
+address   corriges 20 | casses 0
+total     corriges 0 | casses 0
+
+=== Durees ===
+Regles : 0.27 ms par ticket (extraction seule, hors OCR)
+LLM : mediane 9.4 s, moyenne 10.2 s, max 51.9 s sur 347 tickets ; statuts {'ok': 346, 'json_invalide': 1}

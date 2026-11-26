@@ -1,0 +1,127 @@
+=== A. correct alors que la valeur n'est pas 'presente' (plafond) ===
+X51005719883 company : ref '99 SPEED MART S/B'
+      pred '99 SPEED MART $/B'
+X51006619697 address : ref 'LG226, LGF, 1 UTAMA SHOPPING CENTRE, LEBUH BANDAR UTAMA, 47800 PETALING JAYA.'
+      pred 'LG226, LOF, 1 UTAMA SHOPPING CEN| LEBUH BANDAR UTAMA, 47809 PETAL ING'
+
+=== B. lignes OCR et filtres, tickets casses ===
+
+##### X51006327978
+  company : ref 'Y SOON FATT S/B' | pred '46000 PETALING JAYA, SELANGOR.'
+  address : ref 'LOT 1504, BATU 8 1/2, JALAN KLANG LAMA, 46000 PETALING JAYA, SELANGOR.'
+            pred ''
+   0 | Y@@ SOON FATT S/R (81497-P)                          | S=0 E=0 T=0 A=0 elig=1 alpha=12/27
+   1 | LUI 1504, BATU 8 1/2, JALAN KLANG LAMA,              | S=0 E=0 T=0 A=0 elig=1 alpha=21/39
+   2 | 46000 PETALING JAYA, SELANGOR.                       | S=0 E=0 T=0 A=0 elig=1 alpha=20/30
+   3 | TEL + 016-2014209                                    | S=0 E=0 T=0 A=1 elig=1 alpha=3/17
+   4 | GST REG NO : 000788250624                            | S=0 E=1 T=0 A=0 elig=0 alpha=8/25
+   5 | TAX INVOICE                                          | S=0 E=0 T=1 A=0 elig=0 alpha=10/11
+   6 | DESC QTY PRICE AMOUNT TAXCODE                        | S=0 E=0 T=0 A=1 elig=1 alpha=25/29
+   7 | (RH) (RM)                                            | S=0 E=0 T=0 A=0 elig=1 alpha=4/9
+   8 | 51190030 Al BIHUN ISTINEWA 3KG                       | S=0 E=0 T=0 A=0 elig=1 alpha=17/30
+   9 | “a 10x 10.00 100.00 ZRL                              | S=0 E=0 T=0 A=0 elig=1 alpha=5/23
+
+##### X51006620189
+  company : ref '99 SPEED MART S/B' | pred 'JALAN KAPAR, MUKIK KAPAR'
+  address : ref 'LOT P.T. 33198, BATU 4 JALAN KAPAR, MUKIM KAPAR 42100 KLANG, SELANGOR '
+            pred '42100 KLANG, SELANGOR 1605-THN SRI BINTANG 6ST 1D. NO + 000181747712'
+   0 | 99 SPEED WART S/B (519537-X)                         | S=0 E=0 T=0 A=0 elig=1 alpha=12/28
+   1 | LOT P.T. 33198, BATU 4                               | S=0 E=0 T=0 A=0 elig=1 alpha=9/22
+   2 | JALAN KAPAR, MUKIK KAPAR                             | S=0 E=0 T=0 A=0 elig=1 alpha=20/24
+   3 | 42100 KLANG, SELANGOR                                | S=0 E=0 T=0 A=0 elig=1 alpha=13/21
+   4 | 1605-THN SRI BINTANG                                 | S=0 E=0 T=0 A=0 elig=1 alpha=13/20
+   5 | 6ST 1D. NO + 000181747712                            | S=0 E=0 T=0 A=0 elig=1 alpha=5/25
+   6 | INVOICE NO: 17664/103/T0027                          | S=0 E=0 T=1 A=0 elig=0 alpha=10/27
+   7 | 102 120M $60272 11-05-16                             | S=0 E=0 T=0 A=1 elig=0 alpha=1/24
+   8 | 967 ANCHOR SERBUK CUCI 4K6 RN18.80 s                 | S=0 E=0 T=0 A=0 elig=1 alpha=20/36
+   9 | @2 X RK 9.40                                         | S=0 E=0 T=0 A=0 elig=1 alpha=3/12
+
+##### X51005757323
+  company : ref 'MR. D.I.Y. (M) SDN BHD' | pred 'KAWASAN PERINDUSTRIAN BALAKONG,'
+  address : ref 'LOT 1851-A & 1851-B, JALAN KPB 6, KAWASAN PERINDUSTRIAN BALAKONG, 4330'
+            pred '43300 SERI KEMBANGAN, SELANGOR (101 PUCHONG)'
+   0 | 31203060                                             | S=0 E=0 T=0 A=0 elig=0 alpha=0/8
+   1 | °                                                    | S=0 E=0 T=0 A=0 elig=0 alpha=0/1
+   2 | MR. D.I.Y. (M) SDN BHO                               | S=0 E=0 T=0 A=0 elig=1 alpha=12/22
+   3 | (CO.REG :860671-D)                                   | S=1 E=1 T=0 A=0 elig=0 alpha=6/18
+   4 | LOT 1851-A & 1851-B, JALAN KPB 6,                    | S=0 E=0 T=0 A=0 elig=1 alpha=13/33
+   5 | KAWASAN PERINDUSTRIAN BALAKONG,                      | S=0 E=0 T=0 A=0 elig=1 alpha=28/31
+   6 | 43300 SERI KEMBANGAN, SELANGOR                       | S=0 E=0 T=0 A=0 elig=1 alpha=21/30
+   7 | (GST ID No :000306020352)                            | S=0 E=1 T=0 A=0 elig=0 alpha=7/25
+   8 | (101 PUCHONG)                                        | S=0 E=0 T=0 A=0 elig=1 alpha=7/13
+   9 | -TAX INVOICE-                                        | S=0 E=0 T=1 A=0 elig=0 alpha=10/13
+
+##### X51006502531
+  company : ref 'FAMILYMART' | pred 'Maxincome Resources Sdn Bhd'
+  address : ref 'NO 16A, JALAN ASTAKA U8/83, BUKIT JELUTONG. 40150 SHAH ALAM, SELANGOR,'
+            pred 'No 16A, Jalan Ascaka U8/83, Bukit Jelutong, 40150 Shah Alam, Selangor,'
+   0 | Welcome to the Family                                | S=0 E=0 T=0 A=0 elig=1 alpha=18/21
+   1 | FamilyMart                                           | S=0 E=0 T=0 A=0 elig=1 alpha=10/10
+   2 | Maxincome Resources Sdn Bhd (383322-3)               | S=1 E=0 T=0 A=0 elig=1 alpha=24/38
+   3 | No 16A, Jalan Ascaka U8/83, Bukit Jelutong,          | S=0 E=0 T=0 A=0 elig=1 alpha=28/43
+   4 | 40150 Shah Alam, Selangor, DE.                       | S=0 E=0 T=0 A=0 elig=1 alpha=18/30
+   5 | GST ID : 00048594688                                 | S=0 E=1 T=0 A=0 elig=0 alpha=5/20
+   6 | #0023 KLIA2 ARRIVAL                                  | S=0 E=0 T=0 A=0 elig=1 alpha=11/19
+   7 | Tel No: -                                            | S=0 E=0 T=0 A=1 elig=1 alpha=5/9
+   8 | TAX INVOICE                                          | S=0 E=0 T=1 A=0 elig=0 alpha=10/11
+   9 | 16/04/2018 16:28 #002348863                          | S=0 E=0 T=0 A=1 elig=0 alpha=0/27
+
+##### X51006557202
+  company : ref 'GARDENIA BAKERIES (KL) SDN BHD' | pred '40300 Shah Alam, Selangor.'
+  address : ref 'LOT 3, JALAN PELABUR 23/1, 40300 SHAH ALAM, SELANGOR.'
+            pred ''
+   0 | GARDENIA pe RIE S(KL )SDN BILD (139386 x)            | S=0 E=0 T=0 A=0 elig=1 alpha=24/41
+   1 | Lot 3, Jalan Pelabur 23/1,                           | S=0 E=0 T=0 A=0 elig=1 alpha=15/26
+   2 | 40300 Shah Alam, Selangor.                           | S=0 E=0 T=0 A=0 elig=1 alpha=16/26
+   3 | Vel: 03. $5423228 Fax:03- 55423213                   | S=0 E=0 T=0 A=1 elig=1 alpha=6/34
+   4 | GST TD: 000381399040                                 | S=0 E=1 T=0 A=0 elig=0 alpha=5/20
+   5 | TAX INVOICE / ADJUSTMENT NOTE                        | S=0 E=0 T=1 A=0 elig=0 alpha=24/29
+   6 | Cash Inv ido.. /eesF?710                             | S=0 E=0 T=0 A=1 elig=1 alpha=14/24
+   7 | VEG Date: @8/10/004                                  | S=0 E=0 T=0 A=1 elig=1 alpha=7/19
+   8 | MARA RESH MARKET SON BHO                             | S=0 E=0 T=0 A=0 elig=1 alpha=20/24
+   9 | GROUND FLOOR, NO. 4 & 6,                             | S=0 E=0 T=0 A=0 elig=1 alpha=13/24
+
+##### X51005719899
+  company : ref 'LITTLE CRAVINGS SDN BHD' | pred 'LITTLE CRAVINGS SDN BHD'
+  address : ref 'HQ: 7, JLN SS21/34, 47400 PJ'
+            pred 'HQ: 7, JIn SS21/34, 47400 PJ MC #01 TaxInvNo. 1 #OO00001 KUIH KETAYAP '
+   0 | NYONYA COLORS @ 1 UTAMA                              | S=0 E=0 T=0 A=0 elig=1 alpha=17/23
+   1 | LITTLE CRAVINGS SDN BHD (562007-D)                   | S=1 E=0 T=0 A=0 elig=1 alpha=21/34
+   2 | HQ: 7, JIn SS21/34, 47400 PJ                         | S=0 E=0 T=0 A=0 elig=1 alpha=9/28
+   3 | TEL-03 77282288 (GST ID 001382293504)                | S=0 E=1 T=0 A=1 elig=0 alpha=8/37
+   4 | MC #01                                               | S=0 E=0 T=0 A=0 elig=0 alpha=2/6
+   5 | REG CASHIER 18-03-2018 11:23                         | S=0 E=1 T=0 A=1 elig=0 alpha=10/28
+   6 | TaxInvNo. 1 #OO00001                                 | S=0 E=0 T=0 A=0 elig=1 alpha=10/20
+   7 | KUIH KETAYAP RM2.70 S                                | S=0 E=0 T=0 A=0 elig=1 alpha=14/21
+   8 | ONDEH ONDEH RM2.95 §                                 | S=0 E=0 T=0 A=0 elig=1 alpha=12/20
+   9 | YELLOW LAKSA RM11.60 S                               | S=0 E=0 T=0 A=0 elig=1 alpha=14/22
+
+##### X51006008197
+  company : ref 'RELAIS TOTAL OULMES' | pred 'RELAIS TOTAL QULMES'
+  address : ref 'AUTOROUTE RABAT MEKNES 15000 KHEMISSET'
+            pred '15000 KHEMISSET'
+   0 | RELAIS TOTAL QULMES                                  | S=0 E=0 T=0 A=1 elig=1 alpha=17/19
+   1 | AUTOROUIE RABAT MEKNES                               | S=0 E=0 T=0 A=0 elig=1 alpha=20/22
+   2 | 15000 KHEMISSET                                      | S=0 E=0 T=0 A=0 elig=1 alpha=9/15
+   3 | Tel. : 05.22.95.66.66                                | S=0 E=0 T=0 A=1 elig=1 alpha=3/21
+   4 | le 30/03/2018 a 12:36 V201855892CATSSIER 1, C        | S=0 E=0 T=0 A=1 elig=1 alpha=13/45
+   5 | PDESIGNATION. © PU ETOTAL                            | S=0 E=0 T=0 A=0 elig=1 alpha=20/25
+   6 | CAFE CREME 12.00 2 24.00                             | S=1 E=0 T=0 A=0 elig=1 alpha=9/24
+   7 | CAFE EXPRESSO 10.00 2) 20.00                         | S=1 E=0 T=0 A=0 elig=1 alpha=12/28
+   8 | CHOCOLAT CHAUD 12.00 ] 12.00                         | S=0 E=0 T=0 A=0 elig=1 alpha=13/28
+   9 | Total Facture : 56.00 DH.                            | S=0 E=0 T=0 A=1 elig=1 alpha=14/25
+
+##### X51005447860
+  company : ref 'AEON CO. (M) BHD' | pred 'AEON CO. (M) BHD'
+  address : ref '3RD FLR, AEON TAMAN MALURI SC JLN JEJAKA, TAMAN MALURI CHERAS, 55100 K'
+            pred 'SRD FLR, AEON TAMAN MALURT SC JUN JEJAKA, TAMAN MALURI CHERAS, 56100 K'
+   0 | AEON CO. (M) BHD (126926-H)                          | S=1 E=0 T=0 A=0 elig=1 alpha=11/27
+   1 | SRD FLR, AEON TAMAN MALURT SC                        | S=0 E=0 T=0 A=0 elig=1 alpha=23/29
+   2 | JUN JEJAKA, TAMAN MALURI                             | S=0 E=0 T=0 A=0 elig=1 alpha=20/24
+   3 | CHERAS, 56100 KUALA LUMPUR                           | S=0 E=0 T=0 A=0 elig=1 alpha=17/26
+   4 | GST ID : 002017394688                                | S=0 E=1 T=0 A=0 elig=0 alpha=5/21
+   5 | “SHOPPING HOURS                                      | S=0 E=0 T=0 A=0 elig=1 alpha=13/15
+   6 | MON~ iis bi me 220 fe                                | S=0 E=0 T=0 A=0 elig=1 alpha=12/21
+   7 | Ix 000004089728 5. “ager                             | S=0 E=0 T=0 A=0 elig=1 alpha=6/24
+   8 | SAKUMASHIK LOROP                                     | S=0 E=0 T=0 A=0 elig=1 alpha=15/16
+   9 | 1x 000007572029 5 905R                               | S=0 E=0 T=0 A=0 elig=0 alpha=2/22

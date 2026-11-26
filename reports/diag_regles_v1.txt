@@ -1,0 +1,195 @@
+=== A. similarite reelle de comparer sur les erreurs company/address (valeur presente) ===
+company : 36 erreurs avec valeur presente et prediction non vide
+   X51008164996 sim=0.975 ok=False
+   X51008145450 sim=0.969 ok=False
+   X51005442392 sim=0.967 ok=False
+   X51005453729 sim=0.964 ok=False
+   X51006389893 sim=0.962 ok=False
+   X51007339095 sim=0.952 ok=False
+   X51007339094 sim=0.952 ok=False
+   X51006389963 sim=0.952 ok=False
+address : 58 erreurs avec valeur presente et prediction non vide
+   X51005453729 sim=0.995 ok=False
+   X51008099081 sim=0.988 ok=False
+   X51008042791 sim=0.988 ok=False
+   X51006008074 sim=0.984 ok=False
+   X51008099044 sim=0.981 ok=False
+   X51005719883 sim=0.981 ok=False
+   X51006620189 sim=0.977 ok=False
+   X51006502533 sim=0.977 ok=False
+
+=== B. dates : mauvaise valeur alors que la reference est presente ===
+X51006556838 : ref '19/09/2017' | pred '19/02/2017'
+      ligne : vi U Date: 19/02/2017
+      ligne : : DD: 19/09/2017 11:09
+X51007846270 : ref '04/06/2018' | pred '04/08/2018'
+      ligne : Date + 04/08/2018 18:17:54
+      ligne : 04/06/2018 18:17:54
+
+=== C. totaux : mauvaise valeur alors que la reference est presente ===
+X51005361900 : ref '18.00' | pred '1.02'
+      ligne(s) du predit  : ['TOTAL TAR TRE 1.02', 'SR 6.00 16.98 1.02']
+      ligne(s) de la ref  : ['TOTAL “—: “wv / 18.00', 'CASH SN! —/18.00']
+X51005442338 : ref '28.60' | pred '100.04'
+      ligne(s) du predit  : ['100.04']
+      ligne(s) de la ref  : ['SUBTOTAL: 28.60']
+X51005447860 : ref '17.70' | pred '17.76'
+      ligne(s) du predit  : ['Sub-total 17.76', 'Total Sales Incl GST 17,76']
+      ligne(s) de la ref  : ['Total After Adj [nc] GST 17.70']
+X51005719883 : ref '108.50' | pred '106.50'
+      ligne(s) du predit  : ['Total Sales (Inclusive G57) RM 106.50']
+      ligne(s) de la ref  : ['489 TIGER BEER CAN 4k4%320K =RM108.50 =']
+X51005719899 : ref 'RM53.60' | pred '100.00'
+      ligne(s) du predit  : ['CASH RM100. 00']
+      ligne(s) de la ref  : ['SUBTOTAL RM53. 60']
+X51006008197 : ref '56.00' | pred '12.00'
+      ligne(s) du predit  : ['CAFE CREME 12.00 2 24.00', 'CHOCOLAT CHAUD 12.00 ] 12.00']
+      ligne(s) de la ref  : ['Total Facture : 56.00 DH.', 'REGLE PAR ESPECE 56.00 DH']
+X51006328913 : ref '165.00' | pred '465.00'
+      ligne(s) du predit  : ['Tatal Inclusive GST: 465.00']
+      ligne(s) de la ref  : ['MASTER 165.00']
+X51006350763 : ref '104.00' | pred '38.44'
+      ligne(s) du predit  : ['Total Exel oF GST 38.44']
+      ligne(s) de la ref  : ['- Total inci. of GST 104.00']
+X51006392299 : ref '165.00' | pred '166.00'
+      ligne(s) du predit  : ['Total Inclusive GST: 166.00']
+      ligne(s) de la ref  : ['1 i 165.00 165.00']
+X51006414392 : ref '35.00' | pred '33.00'
+      ligne(s) du predit  : ['1 106 33.00 SR', 'Total Sales Amount 33.00']
+      ligne(s) de la ref  : ['TOTAL 35.00']
+X51006414674 : ref '25.60' | pred '3.90'
+      ligne(s) du predit  : ['Grand Total : 3.90']
+      ligne(s) de la ref  : ['2170 25.60', 'Sub-Total : 25.60']
+X51006502533 : ref '9.50' | pred '10.50'
+      ligne(s) du predit  : ['CASH : 10.50)']
+      ligne(s) de la ref  : ['1x 9.50 9.50 SR']
+X51006620189 : ref '177.20' | pred '177.22'
+      ligne(s) du predit  : ['Total Sales (Inclusive GST) RM 177.22']
+      ligne(s) de la ref  : ['Rounding RM 177, 20', 'CREDIT RM 177, 20']
+X51007339095 : ref '14.90' | pred '0.00'
+      ligne(s) du predit  : ['Round Adj 0.00']
+      ligne(s) de la ref  : ['Final Total 14.90']
+X51008123599 : ref '28.30' | pred '0.00'
+      ligne(s) du predit  : ['Total Sales Inclusive GST@ 0.00% 28.31', 'SR 0.00 28.31 *0.00']
+      ligne(s) de la ref  : ['TOTAL : 28.30']
+X51008145450 : ref '85.20' | pred '100.20'
+      ligne(s) du predit  : ['sash 100. 20']
+      ligne(s) de la ref  : ['10 SubTotal 85. 20', '85.20 0.06']
+X51008164524 : ref '7.15' | pred '7.16'
+      ligne(s) du predit  : ['Total Incl. GST RM 7.16', 'GST SR@OX 7,16 0.00']
+      ligne(s) de la ref  : ['TOTAL ROUNDED RM 7,15']
+X51008164998 : ref '38.00' | pred '38.90'
+      ligne(s) du predit  : ['Total (Inclusive of GST): 38.90']
+      ligne(s) de la ref  : ['TOTAL: 38.00', 'CASH : 38.00']
+
+=== D. entreprises : 8 plus mauvaises similarites (valeur presente) ===
+X51007231370 sim=0.20 : ref 'THE MARCO POLO KITCH BUKIT INDAH' | pred '44 bos Ds'
+      | 44 bos Ds
+      | THE MARCO_POLO KITCH
+      | BUKIT TNDAH
+      | GST Reg No: 001403346944
+      | Tax Invoice
+X51005676538 sim=0.22 : ref 'SYARIKAT PERNIAGAAN GIN KEE' | pred '9 \\g Of O14'
+      | 9 \g Of O14
+      | 4
+      | SYARIKAT PERNIAGAAN GIN KEE
+      | (81109-A)
+      | NO 290, JALAN AIR PANAS,
+X51008123599 sim=0.22 : ref 'OGN GROUP SDN BHD' | pred 'JIMART@SP3'
+      | JIMART@SP3
+      | OGN GROUP SDN BHD
+      | Roc: 1026984-X
+      | No.29M, Jalan Dinar G U3/G, Seksyen U3,
+      | Subang Perdana, 40150 Shah Alam
+X51005677332 sim=0.23 : ref 'SYARIKAT PERNIAGAAN GIN KEE' | pred '. pgo2 Ole .'
+      | . pgo2 Ole .
+      | SYARIKAT PERNIAGAAN GIN KEE
+      | (81109-A)
+      | NO 290, JALAN AIR PANAS,
+      | SETAPAK,
+X51005757323 sim=0.24 : ref 'MR. D.I.Y. (M) SDN BHD' | pred '(CO.REG :860671-D)'
+      | 31203060
+      | °
+      | MR. D.I.Y. (M) SDN BHO
+      | (CO.REG :860671-D)
+      | LOT 1851-A & 1851-B, JALAN KPB 6,
+X51007419197 sim=0.30 : ref 'MYNEWS RETAIL SB' | pred 'TQ FOR SHOPPING WITH myNEWS.com'
+      | TQ FOR SHOPPING WITH myNEWS.com
+      | PUSAT DAGANGAN PHILEO DAMANSARA
+      | UNIT 105, BLOCK A,PUSAT DAGANGAN PHiLEO DAMANSARA,
+      | NO. 9, JALAN 16/11,,46350,PETALING JAYA,SELANGOR
+      | myNEWScareline : 1800 88 1231
+X51006414674 sim=0.32 : ref "DOMINO'S PIZZA" | pred 'TAX INVOICE'
+      | TAX INVOICE
+      | DOMINO'S PIZZA
+      | GST REF NO : 001694261248
+      | DOMINO'S PIZZA PERMAS JAYA
+      | No.12, Jalan Permas Jaya 10,
+X51005447848 sim=0.56 : ref 'LIAN CHI PU TIAN VEGETARIAN RESTAURANT SDN BHD' | pred 'RESTAURANT SDN BHD'
+      | _
+      | LIAN CHI PU TIAN VEGETARIAN
+      | RESTAURANT SDN BHD
+      | (1095514-X)
+      | (GST ID No : 001147416576)
+
+=== E. adresses : 6 plus mauvaises similarites (valeur presente) ===
+X51006414674 sim=0.17
+   ref  : 'NO.12, JALAN PERMAS JAYA 10, BANDAR BARU PERMAS JAYA, 81750 MASAI JOHOR'
+   pred : "DOMINO'S PIZZA"
+      | TAX INVOICE
+      | DOMINO'S PIZZA
+      | GST REF NO : 001694261248
+      | DOMINO'S PIZZA PERMAS JAYA
+      | No.12, Jalan Permas Jaya 10,
+      | Bandar Baru Permas Jaya, 81750 Masai
+      | Johor
+X51005605333 sim=0.20
+   ref  : 'NO 8, JALAN 7/118B, DESA TUN RAZAK 56000 KUALA LUMPUR, MALAYSIA KL FESTIVAL CITY MALL'
+   pred : '(Company No. 113825-0}'
+      | —_
+      | POPULAR BOOK.
+      | CO. (M) SDN BHD
+      | (Company No. 113825-0}
+      | (G57 Reg No. 001472992000)
+      | No 8, Jalan 7/1198, Desa Tun Razak
+      | 6000 Kuala Lumpur, Nalaysis
+X51005722699 sim=0.21
+   ref  : 'NO 8, JALAN 7/118B, DESA TUN RAZAK 56000 KUALA LUMPUR, MALAYSIA AMPANG POINT CENTRE'
+   pred : '(Co. No. 113825- i”'
+      | A
+      | POPULAR BOOK
+      | CO. (M) SDN BHD
+      | (Co. No. 113825- i”
+      | (GST Reg No. 001492992000)
+      | No 8, Jalan 7/118B, Desa ae Razak
+      | 56000 Kuala Lumpur, Malaysia
+X51005757243 sim=0.24
+   ref  : 'NO 8, JALAN 7/118B, DESA TUN RAZAK 56000 KUALA LUMPUR, MALAYSI.'
+   pred : '(Co. No. 1138235-W)'
+      | 3180300
+      | POPULAR BOOK
+      | CO. (M) SDN BHD
+      | (Co. No. 1138235-W)
+      | (GST Reg No. 001492992000)
+      | No 8, Jalan 7/1188, Desa Tun Razak
+      | 56000 Kuala !umpur, Malaysi.
+X51006008091 sim=0.24
+   ref  : 'NO 8, JALAN 7/118B, DESA TUN RAZAK 56000 KUALA LUMPUR, MALAYSIA'
+   pred : '(Co. No. 113825-W)'
+      | POPULAR BOOK
+      | CO. (M) SDN BHD
+      | (Co. No. 113825-W)
+      | (GST Reg No. 001492992000)
+      | No 8, Jalan 7/1188, Desa Tun Razak
+      | 56000 Kuala Lumpur, Malaysia
+      | EMPIRE SHOPPING GALLERY
+X51007231370 sim=0.38
+   ref  : 'NO 35,JALAN INDAH 15/2,BUKIT INDAH 81200 JOHOR BAHRU,JOHOR'
+   pred : 'THE MARCO_POLO KITCH BUKIT TNDAH'
+      | 44 bos Ds
+      | THE MARCO_POLO KITCH
+      | BUKIT TNDAH
+      | GST Reg No: 001403346944
+      | Tax Invoice
+      | TABLE:TiO
+      | Xt OP:RAQ

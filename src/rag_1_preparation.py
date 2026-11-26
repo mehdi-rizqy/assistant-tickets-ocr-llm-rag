@@ -1,7 +1,8 @@
-﻿import json
+import json
 import os
+import sys
 
-FICHIER_LLM = "reports/resultats_llm_dev.json" # On utilise le jeu de dev pour tester
+FICHIER_LLM = sys.argv[1] if len(sys.argv) > 1 else "reports/resultats_llm_dev.json"
 DOSSIER_SORTIE = "data/processed/rag_chunks"
 FICHIER_CHUNKS = os.path.join(DOSSIER_SORTIE, "chunks.json")
 

@@ -1,0 +1,1489 @@
+﻿DUMP CODE SOURCE
+
+
+===== baseline_ocr.py =====
+
+import csv
+import statistics
+import time
+from pathlib import Path
+
+import pytesseract
+from PIL import Image
+
+from evaluation import RACINE, cer_wer, charger_transcription
+
+# Si Tesseract n'est pas trouve, decommente la ligne suivante :
+# pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+
+SPLIT = "train"  # les images de developpement viennent de train
+NOM = "baseline"
+SORTIE_TEXTE = Path("data/processed") / f"ocr_{NOM}"
+SORTIE_TEXTE.mkdir(parents=True, exist_ok=True)
+Path("reports").mkdir(exist_ok=True)
+
+ids = Path("data/dev_list.txt").read_text(encoding="utf-8").split()
+lignes_csv = []
+
+for i, image_id in enumerate(ids, start=1):
+    chemin_img = RACINE / SPLIT / "img" / f"{image_id}.jpg"
+    debut = time.time()
+    texte = pytesseract.image_to_string(Image.open(chemin_img), lang="eng")
+    duree = time.time() - debut
+
+    (SORTIE_TEXTE / f"{image_id}.txt").write_text(texte, encoding="utf-8")
+    reference = charger_transcription(SPLIT, image_id)
+    cer, wer = cer_wer(reference, texte)
+    lignes_csv.append({"id": image_id, "cer": cer, "wer": wer, "secondes": round(duree, 2)})
+
+    if i % 10 == 0:
+        print(f"{i}/{len(ids)} images traitees")
+
+with open(f"reports/resultats_{NOM}.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["id", "cer", "wer", "secondes"])
+    w.writeheader()
+    w.writerows(lignes_csv)
+
+cers = [r["cer"] for r in lignes_csv if r["cer"] is not None]
+wers = [r["wer"] for r in lignes_csv if r["wer"] is not None]
+print("\n=== RESULTATS", NOM, "===")
+print(f"Images mesurees : {len(cers)}")
+print(f"CER moyen   : {statistics.mean(cers):.3f}   (mediane {statistics.median(cers):.3f})")
+print(f"WER moyen   : {statistics.mean(wers):.3f}   (mediane {statistics.median(wers):.3f})")
+print(f"Temps moyen : {statistics.mean(r['secondes'] for r in lignes_csv):.1f} s par image")
+
+
+===== extracteur_llm.py =====
+
+import ollama
+import json
+import time
+
+# Le modèle validé à l'étape 3.3
+MODELE_CHOISI = "qwen2.5:1.5b"
+
+# Le prompt système : très strict pour un petit modèle
+PROMPT_SYSTEME = """
+Tu es un assistant expert en extraction de données. 
+À partir du texte d'un ticket de caisse, tu dois extraire exactement ces 4 informations :
+- "company" : Le nom du magasin ou de l'entreprise.
+- "date" : La date du ticket (format JJ/MM/AAAA).
+- "address" : L'adresse du magasin.
+- "total" : Le montant total payé (juste le nombre, sans devise).
+
+RÈGLES STRICTES :
+1. Si une information est absente du texte, mets null.
+2. Ne réponds JAMAIS avec du texte avant ou après le JSON.
+3. Le résultat doit être un objet JSON valide.
+"""
+
+def extraire_donnees_llm(texte_ocr):
+    """
+    Prend le texte brut de l'OCR et retourne un dictionnaire Python (JSON).
+    """
+    prompt_utilisateur = f"Voici le texte du ticket :\n\n{texte_ocr}\n\nExtrait les données au format JSON."
+
+    print("Appel au LLM en cours...")
+    start_time = time.time()
+    
+    try:
+        response = ollama.chat(
+            model=MODELE_CHOISI,
+            messages=[
+                {'role': 'system', 'content': PROMPT_SYSTEME},
+                {'role': 'user', 'content': prompt_utilisateur}
+            ],
+            format="json", # OBLIGE le modèle à générer du JSON valide
+            options={
+                "num_ctx": 2048, 
+                "temperature": 0.0 # Précision maximale
+            }
+        )
+        
+        texte_json = response['message']['content']
+        donnees = json.loads(texte_json)
+        temps_calcul = time.time() - start_time
+        
+        cles_attendues = {"company", "date", "address", "total"}
+        cles_obtenues = set(donnees.keys())
+        
+        if not cles_attendues.issubset(cles_obtenues):
+            print(f"Attention : Il manque des cles. Obtenu : {cles_obtenues}")
+            
+        print(f"Extraction reussie en {temps_calcul:.2f} secondes.")
+        return donnees
+
+    except json.JSONDecodeError as e:
+        print(f"Erreur : Le LLM n'a pas genere un JSON valide.\nErreur : {e}")
+        return None
+    except Exception as e:
+        print(f"Erreur lors de l'appel a Ollama : {e}")
+        return None
+
+if __name__ == "__main__":
+    texte_test = """
+    SIME DARBY AUTO
+    LOT 12, JALAN INDUSTRI
+    TEL: 03-5544 1122
+    DATE: 15/06/2019 14:32
+    CASHIER: ALI
+    TOTAL RM: 70.00
+    """
+    
+    print("--- TEST D'EXTRACTION LLM (3.4) ---")
+    resultat = extraire_donnees_llm(texte_test)
+    
+    if resultat:
+        print("\n--- RESULTAT FINAL ---")
+        print(json.dumps(resultat, indent=4, ensure_ascii=False))
+
+
+===== extracteur_regles.py =====
+
+"""Extracteur par regles (v2) : texte OCR -> 4 champs. v1 = tag git v1-regles. Voir reports/protocole_3-2.md."""
+import re
+
+from extraction_eval import fuzz, parse_date, parse_montant
+
+SUFFIXES = re.compile(
+    r"SDN\.? ?BH[DO]|\bBH[DO]\b|\bSB\b|(?<!\w)S/B(?!\w)|ENTERPRISE|TRADING|RESTAURANT|\bSTORE\b|\bMART\b|\bCO\.|COMPANY|CAFE|BAKERY"
+    r"|HOLDINGS|\bPLT\b|\bLTD\b|SYARIKAT|PERNIAGAAN", re.I)
+# lignes d'enregistrement / de titre : jamais un nom, a sauter dans une adresse
+ENREG = re.compile(
+    r"COMPANY\s*(NO|REG)|\bCO\.?\s*(NO|REG)|\bROC\b|GST|\bREG\b|REG\.|^\(.*\d{5,}.*\)?$", re.I)
+TITRE = re.compile(r"INVOICE|RECEIPT|TAX ?INV", re.I)
+REG_NUM = re.compile(r"\(\s*[A-Z]{0,3}\d{4,}[\w\s-]*\)")
+DEBUT_FORME = re.compile(r"^(CO\.?|SDN|BHD|RESTAURANT|ENTERPRISE|TRADING)(\s|\.|\(|$)", re.I)
+ARRET = re.compile(
+    r"\bTEL\b|PHONE|\bFAX\b|\bCASH\b|\bBILL\b|\bDATE\b|\bTOTAL\b|\bQTY\b|CASHIER|\d{1,2}:\d{2}"
+    r"|\d{1,2} ?[/\-.] ?\d{1,2} ?[/\-.] ?\d{2,4}|\d{1,2} [A-Za-z]{3,9} \d{4}", re.I)
+DEBUT_ADR = re.compile(r"^(NO\b|LOT\b|UNIT\b|LEVEL\b|BLOCK\b|GROUND\b|\d)|JALAN|JLN|LORONG|TAMAN", re.I)
+SEUL_NUM = re.compile(r"^\(?\s*\d{4,}\s*-?\s*[A-Z]?\s*\)?$")
+
+RE_JMA = re.compile(r"(?<!\d)(\d{1,2}) ?[/\-.] ?(\d{1,2}) ?[/\-.] ?(\d{4}|\d{2})(?!\d)")
+RE_AMJ = re.compile(r"(?<!\d)(\d{4}) ?[/\-.] ?(\d{1,2}) ?[/\-.] ?(\d{1,2})(?!\d)")
+RE_JMOIS = re.compile(r"(?<!\d)(\d{1,2})[ /\-.]*([A-Za-z]{3,9})[ /\-.,]*(\d{4}|\d{2})(?!\d)")
+RE_MONTANT = re.compile(r"(?<![\d.,])\d[\d.,]*[.,] ?\d{2}(?!\d)")
+
+NIVEAUX = (
+    re.compile(r"AFTER ADJ|ROUND|FINAL TOTAL|GRAND TOTAL|TOTAL PAYABLE|PAYABLE AMOUNT|AMOUNT PAYABLE"
+               r"|AMOUNT DUE|NETT? TOTAL", re.I),
+    re.compile(r"TOTAL.*(INC[LI1]|SALES|AMT|AMOUNT)", re.I),
+    re.compile(r"TOTAL", re.I),
+)
+EXCLUS = re.compile(r"SUB[\s-]*TOTAL|QTY|QUANTITY|ITEM|EX[CE]L|BEFORE|CASH|CHANGE|TENDER|DISCOUNT|SAVING", re.I)
+ARRONDI = re.compile(r"ROUND", re.I)
+SOUSTOTAL = re.compile(r"SUB[\s-]*TOTAL", re.I)
+PAIEMENT = re.compile(r"CASH|CHANGE|TENDER|CREDIT|VISA|CARD|PAID", re.I)
+
+
+def lignes_de(texte):
+    return [l.strip() for l in texte.splitlines() if l.strip()]
+
+
+def tous_montants(texte):
+    out = []
+    for m in RE_MONTANT.finditer(texte):
+        v = parse_montant(m.group(0))
+        if v is not None:
+            out.append(v)
+    return out
+
+
+def nettoyer_nom(l):
+    l = REG_NUM.sub("", l)
+    l = re.sub(r"(?<=BHD)\s*\([^()]*\)?\s*$", "", l, flags=re.I)
+    return l.strip()
+
+
+def eligible(l):
+    return sum(c.isalpha() for c in l) >= 3 and not ENREG.search(l) and not TITRE.search(l)
+
+
+def extraire_company(lignes):
+    """Renvoie (nom, indice de la derniere ligne utilisee)."""
+    for k, l in enumerate(lignes[:6]):
+        if eligible(l) and SUFFIXES.search(l):
+            nom = nettoyer_nom(l)
+            if k > 0 and DEBUT_FORME.match(nom):
+                prev = lignes[k - 1]
+                if eligible(prev) and not re.search(r"\d", prev):
+                    nom = nettoyer_nom(prev) + " " + nom
+            return nom, k
+    for k, l in enumerate(lignes):
+        nom = nettoyer_nom(l)
+        if eligible(l) and nom and sum(c.isalpha() for c in nom) >= 0.6 * len(nom):
+            return nom, k
+    return None, -1
+
+
+def extraire_address(lignes, fin, company=None):
+    utiles = []
+    for l in lignes[fin + 1:fin + 11]:
+        if ARRET.search(l):
+            break
+        if SEUL_NUM.match(l):
+            continue
+        if ENREG.search(l) or TITRE.search(l):
+            if utiles:
+                break
+            continue
+        utiles.append(REG_NUM.sub("", l).strip())
+    nom = (company or "").upper()
+    while utiles and nom and fuzz.partial_ratio(nom, utiles[0].upper()) >= 85:
+        utiles.pop(0)
+    morceaux = [l for l in utiles[:4] if l]
+    return " ".join(morceaux) if morceaux else None
+
+def candidats_dates(ligne):
+    trouves = []
+    for motif in (RE_JMA, RE_AMJ, RE_JMOIS):
+        for m in motif.finditer(ligne):
+            iso = parse_date(m.group(0))
+            if iso and 2000 <= int(iso[:4]) <= 2030:
+                trouves.append((m.start(), iso, m.group(0)))
+    return [(iso, brut) for _, iso, brut in sorted(trouves)]
+
+
+def extraire_date(lignes):
+    tous = []
+    for l in lignes:
+        c = candidats_dates(l)
+        if c and re.search(r"\bDATE\b", l, re.I):
+            return c[0][1]
+        tous.extend(c)
+    return tous[0][1] if tous else None
+
+
+def valeur(l):
+    """Premier montant strictement positif de la ligne (>= 1 sur une ligne d'arrondi : un ajustement est < 1)."""
+    minimum = 1.0 if ARRONDI.search(l) else 0.0
+    for m in RE_MONTANT.finditer(l):
+        v = parse_montant(m.group(0))
+        if v is not None and v > 0 and v >= minimum:
+            return v
+    return None
+
+
+def extraire_total(lignes, texte):
+    for niveau in NIVEAUX:                       # passe 1 : montant sur la ligne du mot-cle
+        for l in lignes:
+            if niveau.search(l) and not EXCLUS.search(l):
+                v = valeur(l)
+                if v is not None:
+                    return f"{v:.2f}"
+    for niveau in NIVEAUX:                       # passe 2 : montant sur la ligne suivante
+        for k, l in enumerate(lignes[:-1]):
+            if niveau.search(l) and not EXCLUS.search(l) and not RE_MONTANT.search(l):
+                nxt = lignes[k + 1]
+                if not EXCLUS.search(nxt) and not ARRONDI.search(nxt):
+                    v = valeur(nxt)
+                    if v is not None:
+                        return f"{v:.2f}"
+    for l in lignes:                             # passe 3 : sous-total, faute de mieux
+        if SOUSTOTAL.search(l):
+            v = valeur(l)
+            if v is not None:
+                return f"{v:.2f}"
+    mt = tous_montants("\n".join(l for l in lignes if not PAIEMENT.search(l)))
+    return f"{max(mt):.2f}" if mt else None     # passe 4 : plus grand montant hors paiement
+
+
+def extraire(texte):
+    lignes = lignes_de(texte)
+    company, fin = extraire_company(lignes)
+    return {
+        "company": company,
+        "date": extraire_date(lignes),
+        "address": extraire_address(lignes, fin, company),
+        "total": extraire_total(lignes, texte),
+    }
+
+
+===== extraction_eval.py =====
+
+"""Outils de mesure pour l'extraction des champs : company, date, address, total."""
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+from rapidfuzz import fuzz
+
+RACINE = Path("data/raw/sroie/SROIE2019")
+CHAMPS = ["company", "date", "address", "total"]
+
+MOIS = {"JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
+        "JUL": 7, "AUG": 8, "SEP": 9, "OCT": 10, "NOV": 11, "DEC": 12}
+
+_RE_JMA = re.compile(r"(?<!\d)(\d{1,2}) ?[/\-.] ?(\d{1,2}) ?[/\-.] ?(\d{4}|\d{2})(?!\d)")
+_RE_AMJ = re.compile(r"(?<!\d)(\d{4}) ?[/\-.] ?(\d{1,2}) ?[/\-.] ?(\d{1,2})(?!\d)")
+_RE_JMOIS = re.compile(r"(?<!\d)(\d{1,2})[ /\-.]*([A-Za-z]{3,9})[ /\-.,]*(\d{4}|\d{2})(?!\d)")
+_RE_MONTANT = re.compile(r"(?<![\d.,])\d[\d.,]*[.,] ?\d{2}(?!\d)")
+
+
+def charger_verite(split, image_id):
+    """Lit le fichier entities (JSON) d'une image."""
+    chemin = RACINE / split / "entities" / f"{image_id}.txt"
+    try:
+        d = json.loads(chemin.read_text(encoding="utf-8", errors="replace"))
+    except json.JSONDecodeError as e:
+        raise ValueError(f"{chemin} : JSON invalide ({e})")
+    return {c: str(d.get(c, "")) for c in CHAMPS}
+
+
+def normaliser_texte(s):
+    """Majuscules, sans accents, sans ponctuation, espaces reduits."""
+    s = unicodedata.normalize("NFKD", str(s or ""))
+    s = "".join(ch for ch in s if not unicodedata.combining(ch)).upper()
+    return re.sub(r"[^A-Z0-9]+", " ", s).strip()
+
+
+def parse_montant(s):
+    """Convertit '193.00', 'RM 193,00' ou '1,234.50' en nombre (None si impossible)."""
+    s = re.sub(r"[^\d.,]", "", str(s))
+    if not s:
+        return None
+    m = re.search(r"[.,](\d+)$", s)
+    if m and len(m.group(1)) <= 2:  # separateur decimal
+        entier = re.sub(r"[.,]", "", s[:m.start()])
+        txt = f"{entier or '0'}.{m.group(1)}"
+    else:  # separateurs de milliers, ou aucun
+        txt = re.sub(r"[.,]", "", s)
+    try:
+        return round(float(txt), 2)
+    except ValueError:
+        return None
+
+
+def _date_iso(j, m, a):
+    j, m, a = int(j), int(m), int(a)
+    if a < 100:
+        a += 2000
+    if 1 <= j <= 31 and 1 <= m <= 12 and 1990 <= a <= 2100:
+        return f"{a:04d}-{m:02d}-{j:02d}"
+    return None
+
+
+def extraire_dates(texte):
+    """Toutes les dates reconnues dans un texte, au format AAAA-MM-JJ (jour en premier)."""
+    trouvees = []
+    for m in _RE_JMA.finditer(texte):
+        trouvees.append(_date_iso(*m.groups()))
+    for m in _RE_AMJ.finditer(texte):
+        a, mo, j = m.groups()
+        trouvees.append(_date_iso(j, mo, a))
+    for m in _RE_JMOIS.finditer(texte):
+        j, nom, a = m.groups()
+        mois = MOIS.get(nom[:3].upper())
+        if mois:
+            trouvees.append(_date_iso(j, mois, a))
+    return [d for d in trouvees if d]
+
+
+def parse_date(s):
+    """Premiere date reconnue dans s (AAAA-MM-JJ), ou None."""
+    d = extraire_dates(str(s))
+    return d[0] if d else None
+
+
+def extraire_montants(texte):
+    """Tous les montants a deux decimales trouves dans un texte."""
+    valeurs = [parse_montant(m.group(0)) for m in _RE_MONTANT.finditer(texte)]
+    return [v for v in valeurs if v is not None]
+
+
+def comparer(champ, ref, pred):
+    """Compare une valeur extraite a la reference. Renvoie (exact, similarite)."""
+    if pred is None or str(pred).strip() == "":
+        return False, 0.0
+    if champ == "total":
+        a, b = parse_montant(ref), parse_montant(pred)
+        ok = a is not None and b is not None and abs(a - b) < 0.005
+        return ok, 1.0 if ok else 0.0
+    if champ == "date":
+        a, b = parse_date(ref), parse_date(pred)
+        if a is not None and b is not None:
+            ok = a == b
+        else:
+            ok = normaliser_texte(ref) == normaliser_texte(pred)
+        return ok, 1.0 if ok else 0.0
+    a, b = normaliser_texte(ref), normaliser_texte(pred)
+    return (a == b and a != ""), fuzz.ratio(a, b) / 100
+
+
+def present_dans_ocr(champ, ref, texte, seuil=0.90):
+    """La valeur de reference figure-t-elle dans le texte OCR ? Renvoie (exact, approx)."""
+    if champ == "total":
+        v = parse_montant(ref)
+        ok = v is not None and any(abs(v - x) < 0.005 for x in extraire_montants(texte))
+        return ok, ok
+    if champ == "date":
+        d = parse_date(ref)
+        ok = d is not None and d in extraire_dates(texte)
+        return ok, ok
+    a, t = normaliser_texte(ref), normaliser_texte(texte)
+    if not a:
+        return False, False
+    exact = a in t
+    approx = exact or fuzz.partial_ratio(a, t) >= seuil * 100
+    return exact, approx
+
+
+def evaluer(predictions, split, ids):
+    """predictions : {id: {champ: valeur}}. Renvoie une ligne de resultats par document."""
+    lignes = []
+    for i in ids:
+        ref = charger_verite(split, i)
+        pred = predictions.get(i, {})
+        ligne = {"id": i}
+        for c in CHAMPS:
+            if not ref[c].strip():  # pas de reference : champ non evaluable
+                ligne[c], ligne[c + "_sim"] = None, None
+                continue
+            ok, sim = comparer(c, ref[c], pred.get(c))
+            ligne[c] = ok
+            ligne[c + "_sim"] = round(sim, 3)
+        ligne["tout"] = all(ligne[c] for c in CHAMPS if ligne[c] is not None)
+        lignes.append(ligne)
+    return lignes
+
+
+===== ocr_liste.py =====
+
+"""OCR d'une liste d'images avec le pipeline fige reduire_2500, calque sur src/experience_prepro.py
+(memes fonctions charger / appliquer / en_pil, meme appel a Tesseract). Reprend apres interruption.
+Usage : python src/ocr_liste.py --liste data/reglage_list.txt --split train --dossier data/processed/reglage_ocr_reduire_2500"""
+import argparse
+import time
+from pathlib import Path
+
+import cv2
+import pytesseract
+from PIL import Image
+
+from evaluation import RACINE
+from preprocessing import appliquer, charger
+
+ETAPES = ["reduire"]   # pipeline reduire_2500 (plus grand cote ramene a 2500 px), fige en 2.4
+
+
+def en_pil(res):
+    """Convertit le resultat en image PIL (couleurs dans le bon ordre), comme experience_prepro.py."""
+    if res.ndim == 3:
+        res = cv2.cvtColor(res, cv2.COLOR_BGR2RGB)
+    return Image.fromarray(res)
+
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--liste", required=True)
+ap.add_argument("--split", required=True, choices=["train", "test"])
+ap.add_argument("--dossier", required=True)
+a = ap.parse_args()
+
+ids = Path(a.liste).read_text(encoding="utf-8").split()
+dossier = Path(a.dossier)
+dossier.mkdir(parents=True, exist_ok=True)
+faits = erreurs = deja = 0
+debut = time.time()
+for k, i in enumerate(ids, 1):
+    cible = dossier / f"{i}.txt"
+    if cible.exists():
+        deja += 1
+        continue
+    try:
+        img = charger(RACINE / a.split / "img" / f"{i}.jpg")
+        res = appliquer(img, ETAPES)
+        texte = pytesseract.image_to_string(en_pil(res), lang="eng")
+        cible.write_text(texte, encoding="utf-8")
+        faits += 1
+    except Exception as e:
+        erreurs += 1
+        print(f"   ERREUR {i} : {e}")
+    if k % 20 == 0:
+        print(f"   {k}/{len(ids)}")
+print(f"{len(ids)} images ; {faits} traitees ; {deja} deja faites ; {erreurs} erreur(s) ; {(time.time() - debut) / 60:.1f} min")
+
+
+===== ocr_test_images.py =====
+
+import os
+import cv2
+import pytesseract
+from tqdm import tqdm
+from preprocessing import reduire # Le vrai nom de ta fonction !
+
+DOSSIER_IMAGES_TEST = "data/raw/sroie/SROIE2019/test/img"
+DOSSIER_SORTIE_TXT = "data/processed/test_ocr_reduire_2500"
+
+def lancer_ocr_test():
+    os.makedirs(DOSSIER_SORTIE_TXT, exist_ok=True)
+    images = [f for f in os.listdir(DOSSIER_IMAGES_TEST) if f.endswith(('.jpg', '.png', '.jpeg'))]
+    print(f"Lancement de l'OCR sur les {len(images)} images de test...")
+
+    for nom_image in tqdm(images):
+        chemin_image = os.path.join(DOSSIER_IMAGES_TEST, nom_image)
+        
+        # On prépare le nom du fichier de sortie
+        nom_txt = nom_image.rsplit('.', 1)[0] + '.txt'
+        chemin_txt = os.path.join(DOSSIER_SORTIE_TXT, nom_txt)
+
+        # On saute l'image si le fichier texte existe déjà
+        if os.path.exists(chemin_txt):
+            continue
+
+        img = cv2.imread(chemin_image)
+        if img is None: continue
+        
+        # On utilise ta fonction 'reduire'
+        img_prep = reduire(img, max_cote=2500)
+        
+        texte = pytesseract.image_to_string(img_prep, lang='eng', config='--psm 3')
+        
+        with open(chemin_txt, 'w', encoding='utf-8') as f:
+            f.write(texte)
+
+    print("\nTerminé !")
+
+if __name__ == "__main__":
+    lancer_ocr_test()
+
+
+===== plafond_ocr.py =====
+
+"""Plafond de l'OCR : quelle part des valeurs de reference figure dans le texte reconnu ?
+
+Aucun extracteur ne peut retrouver une valeur absente du texte. Ces chiffres donnent donc
+le maximum atteignable par les regles comme par le LLM (sur ces images, avec cet OCR).
+"""
+import csv
+import statistics
+from pathlib import Path
+
+from extraction_eval import (CHAMPS, charger_verite, extraire_dates, extraire_montants,
+                             parse_date, present_dans_ocr)
+
+SPLIT = "train"
+DOSSIER_OCR = Path("data/processed/ocr_reduire_2500")  # OCR avec le pipeline retenu
+
+ids = Path("data/dev_list.txt").read_text(encoding="utf-8").split()
+lignes, nb_montants, nb_dates = [], [], []
+for i in ids:
+    ref = charger_verite(SPLIT, i)
+    texte = (DOSSIER_OCR / f"{i}.txt").read_text(encoding="utf-8", errors="replace")
+    ligne = {"id": i}
+    for c in CHAMPS:
+        if not ref[c].strip():  # pas de reference : champ non evaluable
+            ligne[c + "_exact"] = ligne[c + "_approx"] = None
+            continue
+        exact, approx = present_dans_ocr(c, ref[c], texte)
+        ligne[c + "_exact"], ligne[c + "_approx"] = exact, approx
+    ligne["tous_approx"] = all(ligne[c + "_approx"] for c in CHAMPS if ligne[c + "_approx"] is not None)
+    lignes.append(ligne)
+    nb_montants.append(len(extraire_montants(texte)))
+    nb_dates.append(len(extraire_dates(texte)))
+
+n = len(lignes)
+print(f"Plafond de l'OCR sur {n} images (texte : {DOSSIER_OCR.name})\n")
+print(f"{'champ':<10}{'present (exact)':>18}{'present (approx 0,90)':>24}")
+for c in CHAMPS:
+    evalues = [l for l in lignes if l[c + "_exact"] is not None]
+    e = sum(l[c + "_exact"] for l in evalues)
+    a = sum(l[c + "_approx"] for l in evalues)
+    print(f"{c:<10}{e:>11} / {len(evalues):<4}{a:>17} / {len(evalues):<4}")
+tous = sum(l["tous_approx"] for l in lignes)
+print(f"\nLes 4 champs presents (approx) dans le meme document : {tous} / {n}")
+print(f"Montants candidats par document : moyenne {statistics.mean(nb_montants):.1f}, "
+      f"mediane {statistics.median(nb_montants)}")
+print(f"Dates candidates par document   : moyenne {statistics.mean(nb_dates):.1f}, "
+      f"mediane {statistics.median(nb_dates)}")
+inconnues = sum(1 for i in ids if parse_date(charger_verite(SPLIT, i)["date"]) is None)
+print(f"Dates de reference non reconnues : {inconnues}")
+
+absents = [l["id"] for l in lignes if l["total_approx"] is False]
+if absents:
+    print(f"\nTotal absent du texte OCR ({len(absents)} images) :")
+    for i in absents[:10]:
+        print(f"   {i} : total de reference {charger_verite(SPLIT, i)['total']}")
+
+Path("reports").mkdir(exist_ok=True)
+with open("reports/plafond_ocr_dev.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=list(lignes[0].keys()))
+    w.writeheader()
+    w.writerows(lignes)
+print("\nDetail enregistre dans reports/plafond_ocr_dev.csv")
+
+
+===== postproc.py =====
+
+"""Post-traitement deterministe des sorties du LLM (v2). Voir reports/protocole_3-5b.md : P1, P2, P3.
+Il ne fait appel ni au LLM ni a l'extracteur par regles : il ne nettoie que d'apres le texte OCR du ticket."""
+import re
+
+REG_PAREN = re.compile(r"\(\s*[A-Za-z]{0,3}\d{4,}[\w\s-]*\)")      # (139386 X), (308282-A)
+REG_TIRET = re.compile(r"\b\d{5,}-[A-Za-z]\b")                        # 989625-A, 1000131-K
+LONG_NUM = re.compile(r"\b\d{9,}\b")                                   # numeros de TVA ou de telephone colles
+COMPANY_NO = re.compile(r"^\s*COMPANY\s*NO\s*:?[^\n,]*[\n,]?", re.I)  # "COMPANY NO: 499702-V" en tete
+COUPE = re.compile(r"\b(TEL|FAX|WAX|GST)\b.*$", re.I | re.S)          # tout ce qui suit Tel, Fax, GST
+FORME = re.compile(r"^(CO\b|SDN\b|BHD\b|S/B|SB\b|\(M\))", re.I)       # debut d'une ligne de forme juridique
+MAISON = re.compile(r"^(NO\b|NO\d|LOT\b|UNIT\b|LEVEL\b|BLOCK\b|\d)", re.I)  # debut d'un numero de maison
+MONTANT = re.compile(r"(?<![\d.,])\d[\d.,]*[.,] ?\d{2}(?!\d)")
+
+
+def _norm(s):
+    return re.sub(r"[^A-Z0-9]+", " ", s.upper()).strip()
+
+
+def _fin(s):
+    return re.sub(r"\s+", " ", s).strip(" ,;:-")
+
+
+def nettoyer_company(s):
+    """P1 : retire numeros d'enregistrement et de TVA."""
+    return _fin(LONG_NUM.sub("", REG_TIRET.sub("", REG_PAREN.sub("", s))))
+
+
+def nettoyer_address(s):
+    """P1 : retire 'COMPANY NO', telephone, fax, TVA, numeros d'enregistrement."""
+    s = COUPE.sub("", COMPANY_NO.sub("", s))
+    return _fin(LONG_NUM.sub("", REG_TIRET.sub("", REG_PAREN.sub("", s))))
+
+
+def completer_company(pred, texte):
+    """P2 : si la prediction est une ligne OCR (ou une partie courte d'une ligne), reprend la ligne entiere ;
+    si la ligne suivante est une forme juridique (CO. (M) SDN BHD...), l'ajoute."""
+    np_ = _norm(pred)
+    if len(np_) < 4:
+        return pred
+    lignes = [l.strip() for l in texte.splitlines() if l.strip()][:12]
+    for k, l in enumerate(lignes):
+        propre = nettoyer_company(l)
+        nl = _norm(propre)
+        if nl == np_:
+            if k + 1 < len(lignes) and FORME.match(nettoyer_company(lignes[k + 1])):
+                return _fin(propre + " " + nettoyer_company(lignes[k + 1]))
+            return pred
+        if np_ in nl and len(nl) - len(np_) <= 30:
+            return propre
+    return pred
+
+
+def completer_address(pred, texte):
+    """P2 : si la ligne OCR qui contient le debut de l'adresse commence par un numero (NO 53, LOT 3...), le reprend."""
+    jetons = re.findall(r"[A-Za-z0-9]+", re.split(r"[,\n]", pred, maxsplit=1)[0])
+    if len(" ".join(jetons)) < 6:
+        return pred
+    motif = re.compile(r"\b" + r"[^A-Za-z0-9]+".join(map(re.escape, jetons)), re.I)
+    for l in texte.splitlines():
+        m = motif.search(l)
+        if m and m.start() > 0:
+            avant = _fin(l[:m.start()])
+            if 2 <= len(avant) <= 20 and MAISON.match(avant):
+                return avant + ", " + pred
+    return pred
+
+
+def retablir_decimales(pred, texte):
+    """P3 : '870' devient '8.70' si une ligne contenant TOTAL porte un montant a decimales dont les chiffres sont 870
+    (et si le texte ne contient pas deja un montant egal a 870)."""
+    if pred is None or re.search(r"[.,]", pred):
+        return pred
+    chiffres = re.sub(r"\D", "", pred)
+    if len(chiffres) < 3:
+        return pred
+    for m in MONTANT.finditer(texte):                       # un montant egal a la prediction existe deja : on ne touche pas
+        try:
+            if abs(float(re.sub(r"\s", "", m.group(0)).replace(",", ".")) - float(chiffres)) < 0.005:
+                return pred
+        except ValueError:
+            pass
+    for ligne in texte.splitlines():
+        if not re.search(r"TOTAL", ligne, re.I):
+            continue
+        for m in MONTANT.finditer(ligne):
+            if re.sub(r"\D", "", m.group(0)) == chiffres:
+                return re.sub(r"\s", "", m.group(0)).replace(",", ".")
+    return pred
+
+
+def post_traiter(p, texte, champs=("company", "address", "total")):
+    """Applique P1, P2, P3 a un dictionnaire de predictions du LLM."""
+    if not isinstance(p, dict) or "error" in p:
+        return p
+    q = dict(p)
+    if "company" in champs and isinstance(q.get("company"), str):
+        c = nettoyer_company(q["company"])
+        q["company"] = completer_company(c, texte) if c else None
+    if "address" in champs and isinstance(q.get("address"), str):
+        a = nettoyer_address(q["address"])
+        q["address"] = completer_address(a, texte) if a else None
+    if "total" in champs and q.get("total") is not None:
+        q["total"] = retablir_decimales(str(q["total"]), texte)
+    return q
+
+
+===== preprocessing.py =====
+
+"""Techniques de pretraitement d'images pour l'OCR.
+
+Chaque fonction prend une image (tableau NumPy) et renvoie une image.
+Les images en niveaux de gris ont 2 dimensions, les images couleur en ont 3.
+"""
+import cv2
+import numpy as np
+
+
+def charger(chemin):
+    """Lit une image (compatible avec les chemins Windows)."""
+    data = np.fromfile(str(chemin), dtype=np.uint8)
+    return cv2.imdecode(data, cv2.IMREAD_COLOR)
+
+
+def gris(img):
+    """Niveaux de gris."""
+    if img.ndim == 2:
+        return img
+    return cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+
+def reduire(img, max_cote=2500):
+    """Reduit les images trop grandes (plus grand cote > max_cote pixels)."""
+    h, w = img.shape[:2]
+    m = max(h, w)
+    if m <= max_cote:
+        return img
+    f = max_cote / m
+    return cv2.resize(img, (int(w * f), int(h * f)), interpolation=cv2.INTER_AREA)
+
+
+def agrandir(img, facteur=2.0, seuil=2000):
+    """Agrandit les petites images. Ne touche pas aux images deja grandes."""
+    h, w = img.shape[:2]
+    if max(h, w) >= seuil:
+        return img
+    return cv2.resize(img, None, fx=facteur, fy=facteur, interpolation=cv2.INTER_CUBIC)
+
+
+def contraste(img):
+    """Ameliore le contraste localement (CLAHE)."""
+    g = gris(img)
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    return clahe.apply(g)
+
+
+def debruiter(img):
+    """Supprime les petits points parasites (filtre median)."""
+    return cv2.medianBlur(gris(img), 3)
+
+
+def binariser_otsu(img):
+    """Noir et blanc avec un seuil global choisi automatiquement (Otsu)."""
+    g = cv2.GaussianBlur(gris(img), (5, 5), 0)
+    _, b = cv2.threshold(g, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    return b
+
+
+def binariser_adaptatif(img, bloc=31, c=15):
+    """Noir et blanc avec un seuil calcule localement (utile si l'eclairage varie)."""
+    g = cv2.GaussianBlur(gris(img), (3, 3), 0)
+    return cv2.adaptiveThreshold(g, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                 cv2.THRESH_BINARY, bloc, c)
+
+
+def recadrer_bords(img, marge=5):
+    """Retire les bords noirs : garde la plus grande zone claire (le papier)."""
+    g = gris(img)
+    h, w = g.shape
+    flou = cv2.GaussianBlur(g, (9, 9), 0)
+    _, masque = cv2.threshold(flou, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    k = cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15))
+    masque = cv2.morphologyEx(masque, cv2.MORPH_CLOSE, k)
+    contours, _ = cv2.findContours(masque, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return img
+    x, y, cw, ch = cv2.boundingRect(max(contours, key=cv2.contourArea))
+    if cw * ch < 0.2 * w * h:  # securite : zone trop petite, on ne touche a rien
+        return img
+    x0, y0 = max(x + marge, 0), max(y + marge, 0)
+    x1, y1 = min(x + cw - marge, w), min(y + ch - marge, h)
+    return img[y0:y1, x0:x1]
+
+
+def recadrer_texte(img, marge=0.02):
+    """Recadre sur la zone de texte (ticket petit dans une grande image bruitee).
+
+    On compte les pixels sombres par ligne et par colonne : le texte en contient
+    beaucoup, les points parasites tres peu. On garde la zone ou la densite est forte.
+    """
+    g = gris(img)
+    h, w = g.shape
+    _, inv = cv2.threshold(cv2.GaussianBlur(g, (3, 3), 0), 0, 255,
+                           cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    colonnes = (inv > 0).sum(axis=0)
+    seuil_c = max(3, 0.10 * np.percentile(colonnes, 99))
+    xs = np.where(colonnes > seuil_c)[0]
+    if len(xs) == 0:
+        return img
+    # 2e passage : on compte les lignes seulement dans la bande de colonnes trouvee
+    bande = inv[:, xs[0]:xs[-1] + 1]
+    lignes = (bande > 0).sum(axis=1)
+    seuil_l = max(3, 0.10 * np.percentile(lignes, 99))
+    ys = np.where(lignes > seuil_l)[0]
+    if len(ys) == 0:
+        return img
+    mx, my = int(marge * w), int(marge * h)
+    x0, x1 = max(xs[0] - mx, 0), min(xs[-1] + mx, w)
+    y0, y1 = max(ys[0] - my, 0), min(ys[-1] + my, h)
+    if (x1 - x0) * (y1 - y0) < 0.02 * w * h:  # securite : zone trop petite
+        return img
+    return img[y0:y1, x0:x1]
+
+
+def marger(img, px=30):
+    """Ajoute une bordure blanche (Tesseract lit mieux le texte qui ne touche pas les bords)."""
+    return cv2.copyMakeBorder(img, px, px, px, px, cv2.BORDER_CONSTANT,
+                              value=(255, 255, 255))
+
+
+ETAPES = {
+    "gris": gris,
+    "reduire": reduire,
+    "agrandir": agrandir,
+    "contraste": contraste,
+    "debruiter": debruiter,
+    "otsu": binariser_otsu,
+    "adaptatif": binariser_adaptatif,
+    "recadrer_bords": recadrer_bords,
+    "recadrer_texte": recadrer_texte,
+    "marger": marger,
+}
+
+
+def appliquer(img, etapes):
+    """Applique une liste d'etapes dans l'ordre, par exemple ['gris', 'otsu']."""
+    for nom in etapes:
+        img = ETAPES[nom](img)
+    return img
+
+
+===== prompt_v2.py =====
+
+"""Prompt v2 du LLM : derive du prompt v1 (src/extracteur_llm.py) en remplacant 3 lignes. Voir reports/protocole_3-5b.md."""
+REMPLACEMENTS = [
+    ('- "company" : Le nom du magasin ou de l\'entreprise.',
+     '- "company" : Le nom du magasin ou de l\'entreprise, avec sa forme juridique si elle est imprimee '
+     '(SDN BHD, BHD, S/B...). Sans le numero d\'enregistrement entre parentheses.'),
+    ('- "address" : L\'adresse du magasin.',
+     '- "address" : L\'adresse complete du magasin, en commencant par le numero (NO, LOT, UNIT...). '
+     'Sans telephone, fax, numero de TVA ni numero d\'enregistrement. Ce n\'est jamais une date ni une heure.'),
+    ('- "total" : Le montant total pay\u00e9 (juste le nombre, sans devise).',
+     '- "total" : Le montant total a payer pour les achats (ligne TOTAL, GRAND TOTAL ou TOTAL INCL GST), '
+     'ecrit avec ses decimales, par exemple 8.70. Ce n\'est PAS l\'argent donne (CASH, PAYMENT, PAID) '
+     'ni la monnaie rendue (CHANGE).'),
+]
+
+
+def construire(prompt_v1):
+    p = prompt_v1
+    for ancien, nouveau in REMPLACEMENTS:
+        assert p.count(ancien) == 1, f"ligne du prompt v1 introuvable : {ancien[:40]!r}"
+        p = p.replace(ancien, nouveau)
+    return p
+
+
+===== rag_1_preparation.py =====
+
+import json
+import os
+import sys
+
+FICHIER_LLM = sys.argv[1] if len(sys.argv) > 1 else "reports/resultats_llm_dev.json"
+DOSSIER_SORTIE = "data/processed/rag_chunks"
+FICHIER_CHUNKS = os.path.join(DOSSIER_SORTIE, "chunks.json")
+
+def preparer_chunks():
+    os.makedirs(DOSSIER_SORTIE, exist_ok=True)
+    
+    with open(FICHIER_LLM, "r", encoding="utf-8") as f:
+        donnees = json.load(f)
+        
+    chunks = []
+    print(f"Préparation des chunks pour {len(donnees)} tickets...")
+    
+    for id_ticket, data in donnees.items():
+        if not data or "error" in data:
+            continue
+            
+        # On construit une phrase naturelle
+        company = data.get("company") or "Inconnu"
+        date = data.get("date") or "Date inconnue"
+        total = data.get("total") or "Montant inconnu"
+        address = data.get("address") or "Adresse inconnue"
+        
+        texte_chunk = (
+            f"Le ticket numéro {id_ticket} provient de l'entreprise {company}. "
+            f"Il a été émis le {date}. "
+            f"Le montant total est de {total}. "
+            f"L'adresse est : {address}."
+        )
+        
+        # On stocke le texte ET les métadonnées (très important pour le RAG)
+        chunks.append({
+            "id": id_ticket,
+            "texte": texte_chunk,
+            "metadata": {
+                "company": company,
+                "date": date,
+                "total": total
+            }
+        })
+        
+    with open(FICHIER_CHUNKS, "w", encoding="utf-8") as f:
+        json.dump(chunks, f, indent=4, ensure_ascii=False)
+        
+    print(f"✅ Terminé ! {len(chunks)} chunks sauvegardés dans {FICHIER_CHUNKS}")
+
+if __name__ == "__main__":
+    preparer_chunks()
+
+
+===== rag_2_embeddings.py =====
+
+import json
+import os
+from sentence_transformers import SentenceTransformer
+import numpy as np
+
+FICHIER_CHUNKS = "data/processed/rag_chunks/chunks.json"
+FICHIER_VECTEURS = "data/processed/rag_chunks/embeddings.npy"
+
+def creer_embeddings():
+    print("Chargement du modèle d'embedding (all-MiniLM-L6-v2)...")
+    # Ce modèle est très léger et rapide
+    model = SentenceTransformer('all-MiniLM-L6-v2')
+    
+    with open(FICHIER_CHUNKS, "r", encoding="utf-8") as f:
+        chunks = json.load(f)
+        
+    textes = [chunk["texte"] for chunk in chunks]
+    print(f"Calcul des vecteurs pour {len(textes)} textes...")
+    
+    # On calcule les vecteurs (c'est rapide sur CPU)
+    embeddings = model.encode(textes, show_progress_bar=True)
+    
+    # On sauvegarde les vecteurs dans un fichier Numpy
+    np.save(FICHIER_VECTEURS, embeddings)
+    print(f"✅ Terminé ! Vecteurs sauvegardés dans {FICHIER_VECTEURS}")
+    print(f"Forme de la matrice : {embeddings.shape} (Nombre de textes, Taille du vecteur)")
+
+if __name__ == "__main__":
+    creer_embeddings()
+
+
+===== rag_3_eval_recherche.py =====
+
+"""Test de recherche (4.3) : le bon ticket est-il retrouve quand on interroge sur son entreprise ? (recall@k)
+Le test ne touche pas a ChromaDB : il encode les chunks en memoire avec le modele donne.
+Usage : python src/rag_3_eval_recherche.py [modele_embedding] [nb_questions]"""
+import json
+import random
+import sys
+from collections import Counter
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+MODELE = sys.argv[1] if len(sys.argv) > 1 else "all-MiniLM-L6-v2"
+N = int(sys.argv[2]) if len(sys.argv) > 2 else 30
+GABARITS = {
+    "precise": "Quel est le montant total du ticket de l'entreprise {c} ?",
+    "recherche": "Quels tickets proviennent de l'entreprise {c} ?",
+}
+
+with open("data/processed/rag_chunks/chunks.json", encoding="utf-8") as f:
+    chunks = json.load(f)
+noms = Counter((c["metadata"].get("company") or "").strip().upper() for c in chunks)
+uniques = [c for c in chunks
+           if (c["metadata"].get("company") or "").strip() not in ("", "Inconnu")
+           and noms[c["metadata"]["company"].strip().upper()] == 1]
+random.Random(42).shuffle(uniques)
+cibles = uniques[:N]
+print(f"Modele : {MODELE} | {len(chunks)} chunks | {len(uniques)} entreprises uniques | {len(cibles)} questions par gabarit\n")
+
+modele = SentenceTransformer(MODELE)
+E = modele.encode([c["texte"] for c in chunks], normalize_embeddings=True)
+ids = [c["id"] for c in chunks]
+for nom, gabarit in GABARITS.items():
+    rangs, echecs = [], []
+    for c in cibles:
+        q = modele.encode([gabarit.format(c=c["metadata"]["company"])], normalize_embeddings=True)[0]
+        ordre = [ids[k] for k in np.argsort(-(E @ q))]
+        r = ordre.index(c["id"]) + 1
+        rangs.append(r)
+        if r > 3:
+            echecs.append((c["metadata"]["company"], r))
+    n = len(rangs)
+    print(f"[{nom}] recall@1 {sum(r <= 1 for r in rangs)}/{n} | recall@3 {sum(r <= 3 for r in rangs)}/{n} | recall@5 {sum(r <= 5 for r in rangs)}/{n}")
+    for c, r in echecs[:5]:
+        print(f"      hors du top 3 : {c!r} (rang {r})")
+
+
+===== rag_3_test_recherche.py =====
+
+import chromadb
+from sentence_transformers import SentenceTransformer
+
+DOSSIER_CHROMA = "data/processed/chroma_db"
+
+def tester_recherche():
+    # 1. On charge le modèle d'embedding et la base
+    model = SentenceTransformer('all-MiniLM-L6-v2')
+    client = chromadb.PersistentClient(path=DOSSIER_CHROMA)
+    collection = client.get_collection(name="tickets_sroie")
+    
+    # 2. On pose une question (tu peux la modifier)
+    question = "Quel est le montant total pour l'entreprise SIME DARBY AUTO ?"
+    print(f"Question : {question}\n")
+    
+    # 3. On vectorise la question
+    question_vector = model.encode([question]).tolist()
+    
+    # 4. On cherche les 3 documents les plus similaires
+    resultats = collection.query(
+        query_embeddings=question_vector,
+        n_results=3
+    )
+    
+    # 5. On affiche les résultats
+    print("--- TOP 3 DES TICKETS TROUVÉS ---")
+    for i in range(len(resultats['ids'][0])):
+        print(f"\nRésultat {i+1} (Distance: {resultats['distances'][0][i]:.4f})")
+        print(f"ID: {resultats['ids'][0][i]}")
+        print(f"Texte: {resultats['documents'][0][i]}")
+
+if __name__ == "__main__":
+    tester_recherche()
+
+
+===== rag_3_vector_db.py =====
+
+import json
+import os
+import numpy as np
+import chromadb
+
+FICHIER_CHUNKS = "data/processed/rag_chunks/chunks.json"
+FICHIER_VECTEURS = "data/processed/rag_chunks/embeddings.npy"
+DOSSIER_CHROMA = "data/processed/chroma_db" # Le dossier où sera sauvegardée la base
+
+def creer_base_vectorielle():
+    print("Initialisation de ChromaDB...")
+    # On crée un client persistant pour sauvegarder la base sur le disque
+    client = chromadb.PersistentClient(path=DOSSIER_CHROMA)
+    
+    # On crée (ou récupère) une collection
+    collection = client.get_or_create_collection(name="tickets_sroie")
+    
+    # On vérifie si on n'a pas déjà rempli la base (pour ne pas le faire 2 fois)
+    if collection.count() > 0:
+        print(f"La base contient déjà {collection.count()} documents. On passe.")
+        return
+
+    # Chargement des données
+    with open(FICHIER_CHUNKS, "r", encoding="utf-8") as f:
+        chunks = json.load(f)
+    embeddings = np.load(FICHIER_VECTEURS)
+    
+    print(f"Ajout de {len(chunks)} documents à la base vectorielle...")
+    
+    # Préparation des listes pour ChromaDB
+    ids = [chunk["id"] for chunk in chunks]
+    documents = [chunk["texte"] for chunk in chunks]
+    metadatas = [chunk["metadata"] for chunk in chunks]
+    
+    # Ajout dans la base
+    collection.add(
+        embeddings=embeddings.tolist(),
+        documents=documents,
+        metadatas=metadatas,
+        ids=ids
+    )
+    
+    print(f"✅ Terminé ! Base vectorielle créée avec {collection.count()} documents.")
+
+if __name__ == "__main__":
+    creer_base_vectorielle()
+
+
+===== rag_4_pipeline.py =====
+
+import chromadb
+from sentence_transformers import SentenceTransformer
+import ollama
+import os
+import re
+
+DOSSIER_CHROMA = "data/processed/chroma_db"
+MODELE_LLM = "qwen2.5:1.5b"
+os.environ.setdefault("NO_PROXY", "localhost,127.0.0.1,::1")
+
+# On charge le modèle une seule fois
+model = SentenceTransformer('all-MiniLM-L6-v2')
+
+def poser_question(question):
+    print(f"\n--- Question : {question} ---")
+    
+    client = chromadb.PersistentClient(path=DOSSIER_CHROMA)
+    collection = client.get_collection(name="tickets_sroie")
+    
+    # --- NOUVEAU : RECHERCHE HYBRIDE ---
+    # 1. On cherche si la question contient un ID de ticket (ex: X51006619696)
+    match_id = re.search(r'X\d+', question)
+    
+    if match_id:
+        ticket_id = match_id.group(0)
+        print(f"Recherche ciblée sur l'ID : {ticket_id}")
+        # On filtre par mot-clé exact
+        resultats = collection.query(
+            query_embeddings=model.encode([question]).tolist(),
+            n_results=3,
+            where_document={"$contains": ticket_id}
+        )
+    else:
+        # Sinon, on fait la recherche sémantique classique
+        resultats = collection.query(
+            query_embeddings=model.encode([question]).tolist(),
+            n_results=3
+        )
+    
+    contextes = resultats['documents'][0]
+    ids_tickets = resultats['ids'][0]
+    
+    if not contextes:
+        print("Aucun document trouvé.")
+        return
+        
+    print(f"Tickets trouvés : {ids_tickets}")
+    
+    # --- AUGMENTATION ---
+    contexte_texte = "\n".join([f"- {txt}" for txt in contextes])
+    
+    # J'ai amélioré le prompt pour qu'il soit plus direct
+    prompt_systeme = """Tu es un assistant spécialisé dans l'analyse de tickets.
+Réponds à la question en utilisant UNIQUEMENT le contexte ci-dessous.
+Si l'information n'est pas dans le contexte, réponds exactement : "Je ne trouve pas cette information dans les tickets."
+Ne sois pas poli, donne juste la réponse."""
+
+    prompt_utilisateur = f"""Contexte:
+{contexte_texte}
+
+Question: {question}"""
+
+    # --- GENERATION ---
+    try:
+        response = ollama.chat(
+            model=MODELE_LLM,
+            messages=[
+                {'role': 'system', 'content': prompt_systeme},
+                {'role': 'user', 'content': prompt_utilisateur}
+            ],
+            options={"num_ctx": 2048, "temperature": 0.0}
+        )
+        print("\n--- Réponse du RAG ---")
+        print(response['message']['content'].strip())
+        
+    except Exception as e:
+        print(f"Erreur : {e}")
+
+if __name__ == "__main__":
+    poser_question("Quel est le montant total du ticket X51006619696 ?")
+    poser_question("Est-ce que l'entreprise SIME DARBY AUTO apparaît dans les tickets ?")
+    poser_question("Quelle est la capitale de la France ?")
+
+
+===== rag_5_evaluation.py =====
+
+import chromadb
+from sentence_transformers import SentenceTransformer
+import ollama
+import os
+import re
+
+DOSSIER_CHROMA = "data/processed/chroma_db"
+MODELE_LLM = "qwen2.5:1.5b"
+os.environ.setdefault("NO_PROXY", "localhost,127.0.0.1,::1")
+
+model = SentenceTransformer('all-MiniLM-L6-v2')
+
+# Fonction RAG qui renvoie la réponse (au lieu de l'afficher)
+def obtenir_reponse_rag(question):
+    client = chromadb.PersistentClient(path=DOSSIER_CHROMA)
+    collection = client.get_collection(name="tickets_sroie")
+    
+    match_id = re.search(r'X\d+', question)
+    if match_id:
+        resultats = collection.query(
+            query_embeddings=model.encode([question]).tolist(),
+            n_results=3,
+            where_document={"$contains": match_id.group(0)}
+        )
+    else:
+        resultats = collection.query(
+            query_embeddings=model.encode([question]).tolist(),
+            n_results=3
+        )
+    
+    contextes = resultats['documents'][0]
+    if not contextes: return "Aucun contexte"
+    
+    contexte_texte = "\n".join([f"- {txt}" for txt in contextes])
+    prompt_systeme = "Tu es un assistant. Réponds en utilisant UNIQUEMENT le contexte. Si l'info n'y est pas, dis 'Je ne trouve pas cette information dans les tickets'."
+    prompt_utilisateur = f"Contexte:\n{contexte_texte}\n\nQuestion: {question}"
+
+    try:
+        response = ollama.chat(
+            model=MODELE_LLM,
+            messages=[{'role': 'system', 'content': prompt_systeme}, {'role': 'user', 'content': prompt_utilisateur}],
+            options={"num_ctx": 2048, "temperature": 0.0}
+        )
+        return response['message']['content'].strip()
+    except:
+        return "Erreur LLM"
+
+def evaluer_rag():
+    # Jeu de test (Golden Dataset) : Question + Mot-clé attendu dans la réponse
+    jeu_de_test = [
+        {"question": "Quel est le montant total du ticket X51006619696 ?", "attendu": "123"},
+        {"question": "Quel est le montant total du ticket X51006008197 ?", "attendu": "56"}, # Vérifie le bon montant dans ton JSON
+        {"question": "Quelle est la capitale de la France ?", "attendu": "Je ne trouve pas"},
+        {"question": "Est-ce que tu peux me donner la date du ticket X51005577192 ?", "attendu": "2017"} # Vérifie la date
+    ]
+    
+    succes = 0
+    total = len(jeu_de_test)
+    
+    print("=== EVALUATION DU RAG (Q3) ===")
+    for test in jeu_de_test:
+        print(f"\nQuestion : {test['question']}")
+        reponse = obtenir_reponse_rag(test["question"])
+        print(f"Réponse RAG : {reponse}")
+        
+        # On vérifie si le mot-clé attendu est dans la réponse générée
+        if test["attendu"].lower() in reponse.lower():
+            print("✅ SUCCÈS : Le mot-clé attendu est présent.")
+            succes += 1
+        else:
+            print(f"❌ ÉCHEC : Le mot-clé '{test['attendu']}' est absent.")
+            
+    taux = (succes / total) * 100
+    print(f"\n--- TAUX DE RÉUSSITE GLOBAL : {succes}/{total} ({taux:.2f}%) ---")
+
+if __name__ == "__main__":
+    evaluer_rag()
+
+
+
+===== rag_logique.py =====
+
+import json
+import re
+import pandas as pd
+from pathlib import Path
+
+TOTAL_MAX = 10000 # Pour éviter les valeurs aberrantes
+
+def charger_tableau(chemin):
+    """Charge le fichier JSON et le convertit en DataFrame Pandas."""
+    echecs = 0
+    lignes = []
+    try:
+        with open(chemin, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        for tid, d in data.items():
+            if not d or "error" in d:
+                echecs += 1
+                continue
+            lignes.append({
+                "id": tid,
+                "entreprise": d.get("company"),
+                "date_brute": d.get("date"),
+                "date": pd.to_datetime(d.get("date"), errors='coerce', dayfirst=True),
+                "total_brut": d.get("total"),
+                "total": pd.to_numeric(d.get("total"), errors='coerce'),
+                "adresse": d.get("address")
+            })
+    except Exception:
+        pass
+    
+    df = pd.DataFrame(lignes)
+    if not df.empty:
+        df = df[df["total"] <= TOTAL_MAX]
+    return df, echecs
+
+def ajouter_ticket(df, tid, entreprise, adresse, date, total):
+    """Ajoute un ticket au DataFrame."""
+    new_row = {
+        "id": tid, "entreprise": entreprise, "adresse": adresse,
+        "date_brute": date, "date": pd.to_datetime(date, errors='coerce', dayfirst=True),
+        "total_brut": total, "total": pd.to_numeric(total, errors='coerce')
+    }
+    return pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
+
+def fmt_rm(valeur):
+    """Formate un montant en RM."""
+    if pd.isna(valeur): return "—"
+    return f"{valeur:.2f} RM"
+
+def questions_exemples(df):
+    """Génère des exemples de questions basés sur les données."""
+    exemples = ["Quel est le montant total du ticket X51006619696 ?", "Quels tickets datent de 2018 ?"]
+    if not df.empty and df["entreprise"].notna().any():
+        top_entreprise = df["entreprise"].dropna().iloc[0]
+        exemples.insert(0, f"Quel est le total dépensé chez {top_entreprise} ?")
+    return exemples[:3]
+
+def texte_chunk(row):
+    """Transforme une ligne du DataFrame en phrase pour le RAG."""
+    return f"Le ticket {row['id']} de l'entreprise {row['entreprise']} date du {row['date_brute']} pour un total de {row['total_brut']}."
+
+def rep_structuree(route, titre, faits, tableau=None, ids=None, note="", vide=False):
+    """Structure la réponse pour l'interface."""
+    return {"route": route, "titre": titre, "faits": faits, "tableau": tableau, "ids": ids or [], "note": note, "vide": vide, "contexte": ""}
+
+def rerank(question, cands):
+    """Reclasse les résultats sémantiques (simplifié ici)."""
+    return cands
+
+def repondre(question, df):
+    """Routeur intelligent : cherche par ID ou par entreprise."""
+    # 1. Recherche par ID
+    match_id = re.search(r'X\d+', question, re.IGNORECASE)
+    if match_id:
+        tid = match_id.group(0).upper()
+        row = df[df["id"] == tid]
+        if not row.empty:
+            r = row.iloc[0]
+            faits = [("Entreprise", r["entreprise"]), ("Date", r["date_brute"]), ("Total", fmt_rm(r["total"]))]
+            return rep_structuree("ticket", f"Ticket {tid}", faits, ids=[tid], note="Recherche exacte par ID.")
+            
+    # 2. Recherche par entreprise
+    for ent in df["entreprise"].dropna().unique():
+        if str(ent).lower() in question.lower() and len(str(ent)) > 3:
+            row = df[df["entreprise"] == ent]
+            total = row["total"].sum()
+            return rep_structuree("entreprise", f"Entreprise : {ent}", [("Tickets trouvés", len(row)), ("Total cumulé", fmt_rm(total))], ids=row["id"].tolist())
+            
+    return None # Si rien ne matche, on laisse le RAG sémantique prendre le relais
+
+
+===== test_ocr.py =====
+
+import pytesseract
+from PIL import Image
+
+# Si la commande tesseract n'est pas trouvée, décommente la ligne suivante :
+# pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+
+chemin_image = "data/raw/test.jpg"   # adapte ce chemin
+
+image = Image.open(chemin_image)
+texte = pytesseract.image_to_string(image, lang="eng")
+
+print("----- TEXTE EXTRAIT -----")
+print(texte)
+print("----- FIN -----")
+
+
+===== ECHANTILLON resultats_llm_test_v2_P.json =====
+
+347 entrees
+{
+ "X00016469670": {
+  "company": "OJC MARKETING SDN BHD",
+  "date": "15/01/2019",
+  "address": "NO 2&4, JALAN BAYU 4, BANDAR SERI ALAM, 81750 MASAI, JOHOR",
+  "total": "193.00"
+ },
+ "X00016469671": {
+  "company": "OJC MARKETING SDN BHD",
+  "date": "02/01/2019",
+  "address": "NO 2 & 4, JALAN BAYU 4, BANDAR SERI ALAM, 81750 MASAI, JOHOR",
+  "total": "170.00"
+ },
+ "X51005230605": {
+  "company": "PETRON BKT LANJAN SB",
+  "date": "01/02/2018",
+  "address": "KM 458.4 BKT LANJAN UTARA, L/RAYA UTARA SELATAN, SG BULOH",
+  "total": "8.70"
+ },
+ "X51005230621": {
+  "company": "SIN LIANHOP SDN GHD",
+  "date": "06/08/2018",
+  "address": "LOT 13, JALAN IPOH, KG BATU 30, ULU YAM LAMA, 44300 STG KALI, SELANGOR.",
+  "total": "7.30"
+ },
+ "X51005268275": {
+  "company": "LIGHTROOM GALLERY SDN BHD",
+  "date": "20/11/2017",
+  "address": "No: 28, TALAN ASTANA 1C, BANDAR |UKIT RAJA, 41050, KLANG SELANGOR D.E, MALAYSIA",
+  "total": "278.80"
+ },
+ "X51005268408": {
+  "company": "99 SPE ah MART S/B {549S3%-4)",
+  "date": "10/29/2022",
+  "address": "LOT P.7. 2811, Jalan Angsa, Tamans Berkeleuy, 44150 Klang, Selangor",
+  "total": "8.64"
+ },
+ "X51005361908": {
+  "company": "SDN BHD",
+  "date": "16/03/2018",
+  "address": "NO 123, LOT 456, UNIT 789",
+  "total": "127.20"
+ },
+ "X51005442322": {
+  "company": "GRAND COMPANIONS SDN BHD",
+  "date": "03/03/2019",
+  "address": "LOT G112, AEON MALL TEBRAU CITY, NO 1 JALAN DESA TEBRAU, 81100 JOHOR BAHRU",
+  "total": "269.40"
+ }
+}
+erreurs : ['X51005365187']
+
+
+===== CHROMADB =====
+
+collections : [Collection(name=tickets_sroie)]
+count : 98
+metadata collection : None
+ids : ['X00016469672', 'X51005361900', 'X51005433492']
+documents : ["Le ticket numÚro X00016469672 provient de l'entreprise SOON HUAT MACHINERY ENTERPRISE. Il a ÚtÚ Úmis le 11/01/2019. Le montant total est de 327.00. L'adresse est : Jalan Putra 1, Taman Sri Putra, 81200 Johor Bahru, Johor.", "Le ticket numÚro X51005361900 provient de l'entreprise TED HENG STATIONERY & BOOKS. Il a ÚtÚ Úmis le 23/01/2018. Le montant total est de 48.00. L'adresse est : JALAN BESAR, 45600 BATANG BERJUNTAI, SELANGOR DARUL EHSAN.", "Le ticket numÚro X51005433492 provient de l'entreprise UNIHAKKA INTERNATIONAL SDN BHD. Il a ÚtÚ Úmis le 05/03/2018. Le montant total est de 8.20. L'adresse est : 12, Jalan Tampoi 7/4, Kawasan Perindustrian 'Tampoi, 61200 Johor Bahru, Johor."]
+metadatas : [{'company': 'SOON HUAT MACHINERY ENTERPRISE', 'total': '327.00', 'date': '11/01/2019'}, {'total': '48.00', 'company': 'TED HENG STATIONERY & BOOKS', 'date': '23/01/2018'}, {'date': '05/03/2018', 'company': 'UNIHAKKA INTERNATIONAL SDN BHD', 'total': '8.20'}]
+
+
+===== ENVIRONNEMENT =====
+
+Python 3.10.11
+Streamlit, version 1.65.0
+NAME            ID              SIZE      MODIFIED    
+qwen2.5:1.5b    65ec06548149    986 MB    4 days ago     
+llama3.2:3b     a80c4f17acd5    2.0 GB    2 weeks ago    
+gemma4:e4b      dc35e8d9c606    6.6 GB    2 weeks ago    
+gemma4:e2b      b37049369adf    4.6 GB    2 weeks ago    
+qwen3.5:4b      d8b0f5e9760c    3.3 GB    2 weeks ago    
+qwen3.5:2b      0689d44085e0    2.7 GB    2 weeks ago    
+
+altair                                   6.2.2
+chromadb                                 1.5.9
+jiwer                                    4.0.0
+numpy                                    2.2.6
+ollama                                   0.6.3
+opencv-python                            5.0.0.93
+pandas                                   2.3.3
+pillow                                   12.3.0
+psutil                                   7.2.2
+pytesseract                              0.3.13
+sentence-transformers                    6.3.0
+streamlit                                1.65.0
+torch                                    2.14.1
+
+
