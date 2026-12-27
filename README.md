@@ -21,3 +21,4 @@ Tesseract OCR doit être installé séparément (langues eng et fra).
 - [x] Environnement et test OCR
 - [ ] Dataset SROIE
 - [ ] Prétraitement
+
