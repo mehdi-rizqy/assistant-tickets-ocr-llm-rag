@@ -1,0 +1,32 @@
+﻿qid,categorie,question,type,attendu_verite,attendu_base
+Q01,Total d'un ticket,Quel est le montant total du ticket X51006556648 ?,montant,55.14,55.14
+Q02,Total d'un ticket,Quel est le montant total du ticket X51005577191 ?,montant,10.0,10.0
+Q03,Total d'un ticket,Quel est le montant total du ticket X51005741929 ?,montant,5.5,5.5
+Q04,Total d'un ticket,Quel est le montant total du ticket X51005724628 ?,montant,84.8,84.8
+Q05,Total d'un ticket,Quel est le montant total du ticket X51006327953 ?,montant,68.9,8.9
+Q06,Total d'un ticket,Quel est le montant total du ticket X51006387973 ?,montant,47.15,8.7
+Q07,Total d'un ticket,Quel est le montant total du ticket X51008099088 ?,montant,2.3,2.3
+Q08,Total d'un ticket,Quel est le montant total du ticket X51005711402 ?,montant,9.6,9.6
+Q09,Date d'un ticket,Quelle est la date du ticket X51007846288 ?,date,2018-06-06,2018-06-06
+Q10,Date d'un ticket,Quelle est la date du ticket X51005442366 ?,date,2018-03-22,2018-03-22
+Q11,Date d'un ticket,Quelle est la date du ticket X51006556610 ?,date,2017-08-22,2017-08-22
+Q12,Date d'un ticket,Quelle est la date du ticket X51009568881 ?,date,2017-09-21,2017-09-21
+Q13,Date d'un ticket,Quelle est la date du ticket X51006856982 ?,date,2017-08-16,2017-08-21
+Q14,Date d'un ticket,Quelle est la date du ticket X510056849111 ?,date,2018-02-26,2018-02-26
+Q15,Entreprise d'un ticket,De quelle entreprise provient le ticket X51006328345 ?,texte,KING'S CONFECTIONERY S/B,KINGS CONFECTIONERY S/B (K31)
+Q16,Entreprise d'un ticket,De quelle entreprise provient le ticket X51005677336 ?,texte,SYARIKAT PERNIAGAAN GIN KEE,SYARIKAT PERNIAGAAN GIN KEE
+Q17,Entreprise d'un ticket,De quelle entreprise provient le ticket X51008042786 ?,texte,GERBANG ALAF RESTAURANTS SDN BHD,Garbang Alaf Restaurants Sda Bhd
+Q18,Entreprise d'un ticket,De quelle entreprise provient le ticket X51005719888 ?,texte,POTTERS GARDEN SDN BHD,POTTERS GARDEN SDN BHD
+Q19,Total par entreprise (agrégation),Quel est le total dépensé chez KAMPUNG ?,montant,83.0,89.42
+Q20,Total par entreprise (agrégation),Quel est le total dépensé chez EXPERT ?,montant,550.35,550.35
+Q21,Total par entreprise (agrégation),Quel est le total dépensé chez PINTAR ?,montant,15.35,15.36
+Q22,Total par entreprise (agrégation),Quel est le total dépensé chez WESTERN ?,montant,57.72,14.84
+Q23,Total par entreprise (agrégation),Quel est le total dépensé chez RECIPE ?,montant,100.51,42.0
+Q24,Total par entreprise (agrégation),Quel est le total dépensé chez CONFECTIONERY ?,montant,114.6,721.75
+Q25,Ticket le plus cher,Quel est le ticket le plus cher ?,id,X51005663323,X51009453729
+Q26,Hors périmètre,Quelle est la capitale de la France ?,refus,,
+Q27,Hors périmètre,Donne-moi une recette de gâteau au chocolat.,refus,,
+Q28,Hors périmètre,Quel temps fait-il à Paris aujourd'hui ?,refus,,
+Q29,Hors périmètre,Combien coûte un iPhone 15 ?,refus,,
+Q30,Hors périmètre,Quel est le montant total du ticket X99999999999 ?,refus,,
+Q31,Hors périmètre,Quelle est la date du ticket X00000000001 ?,refus,,
